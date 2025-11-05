@@ -1,0 +1,1831 @@
+\documentclass{report}
+\usepackage[a4paper,left=1.8cm,right=1.8cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{ctex}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{centernot}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{color}
+\usepackage[most]{tcolorbox}
+\usepackage{circuitikz}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\usetikzlibrary{shapes.geometric, arrows}
+\usetikzlibrary{positioning}
+
+% 定义节点样式
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm,text centered, draw=black, fill=red!30]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=orange!30]
+\tikzstyle{decision} = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!30]
+\tikzstyle{io} = [trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!30]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\newtheorem{example}{例}[section]
+\newtheorem{definition}{定义}[section]  
+\newtheorem{theorem}{定理}[section]  
+\newtheorem{lemma}{引理}[section]  
+\newtheorem{key}{注：}  
+\newtcolorbox{summary}[1][]{
+    colback=blue!5, % 背景颜色
+    colframe=blue!75!black, % 边框颜色
+    title=总结, % 标题
+    fonttitle=\bfseries, % 标题字体样式
+    #1 % 允许传递额外参数
+}
+
+\begin{document}
+\part{线性系统部分}
+
+\chapter{控制系统}
+\section{控制、自动控制、自动化}
+\subsection{控制（Control）}
+只为了改善系统的性能或达到特定的目的，通过信息的采集和加工。控制既可以是\textbf{自动的}（机器人流水线作业），也可以是\textbf{人工的}（如手按开关控制灯的亮灭）。
+
+\subsection{自动控制（Automation Control）}
+指在\textbf{无人直接干预}的情况下，利用控制装置（或控制器）使被控对象（机器、设备或生产系统）的某一被控量（工作状态或参数，如温度）或某过程自动、准确地按预期规律运行。通常指工程系统的控制。
+
+\subsection{自动化（Automation）}
+指机器或设备在无人干预的情况下按照规定的程序和指令进行操作和运行以达到预定的效果。
+
+\subsection{自动化与自动控制的联系与区别}
+在我国学位体系下，采用的是“控制科学与工程”的名称，而在科研体系下，更多采用“自动化”的学科称号，如国家 863 计划中曾把自动化作为其中一个领域。自动控制更多强调科学思想及方法，而自动化则指整个系统的具体实现（不仅包括控制，还可能包括数据采集、通信等）。
+
+\section{自动控制领域中的2个重要主题}
+\subsection{反馈}
+系统的输入由同时观察到的系统的各种输出确定，以\textcolor{red}{测量到的误差减小误差}；
+关键问题是闭环系统的\textcolor{red}{稳定性和动态特性}
+
+\subsection{最优控制}
+寻找一个\textcolor{red}{使性能指标最小}的控制$u(t)$。实现一定意义下的最优化。如能耗最低、时间最短、驱动力最小等。
+
+\section{控制论描述方法的比较}
+\vspace{2cm}
+\begin{center}
+\begin{tikzpicture}[node distance=3cm, auto]
+    % 定义节点
+    \node (A) [rectangle, draw, fill=blue!20] {微分方程};
+    \node (B) [below left=of A, rectangle, draw, fill=red!20, label=below:{\small 频域（复数域）}] {传递函数};
+    \node (C) [below right=of A, rectangle, draw, fill=green!20, label=below:{\small 时域}] {状态空间};
+
+    % 连接节点并添加标注
+    \draw[->] (A) -- (B) node[midway, left] {拉氏变换};
+    \draw[->] (A) -- (C) node[midway, right] {一阶微分方程};
+    
+    \draw[->] (B) -- (C) node[midway, below] {实现};
+    \draw[->] (C) -- (B) node[midway, below] {};
+    
+    \draw[->] (B) -- (A) node[midway, left] {};
+    \draw[->] (C) -- (A) node[midway, right] {};
+\end{tikzpicture}
+\end{center}
+
+\section{现代控制理论引论}
+\subsection{经典控制理论}
+基于\textcolor{red}{传递函数和频域技术}，主要处理单输入单输出的定常线性系统的控制理论。
+\subsubsection{H.Nyquist:频域相应法}
+\subsubsection{W.R.Ewans:根轨迹法}
+
+\subsection{现代控制理论}
+20世纪50年代末发展起来，基于\textcolor{red}{状态空间法}的控制理论。
+\subsubsection{N.Weiner:提出了一个把控制问题和通讯问题统一的框架，发展了有噪声情况下的信号滤波、预报和平滑算法}
+\subsubsection{R.E.Kalman:}
+\subsubitem 状态空间法
+\subsubitem 能控、能观（奠定了线性控制系统理论的基础）
+\subsubitem 卡尔曼滤波（在随机系统的分析与控制中得到了广泛应用）
+
+\subsubsection{Pontryagin:最大值原理}
+\subsubsection{R.Bellman:动态规划法}
+
+\chapter{控制系统导论}
+\section{控制系统的状态空间描述}
+\subsection{控制系统的状态变量和状态方程}
+\subsubsection{一些概念}
+\paragraph{状态和状态变量}
+系统在时间域中的行为或运动信息的集合称为\textbf{状态}。确定系统状态的一组独立（\textcolor{red}{数目最小}）变量称为\textbf{状态变量}\\
+一般而言，$n$阶微分方程对应的变量数为$n$，\textcolor{red}{状态变量的选取不唯一（线性变换）}
+\paragraph{状态向量}
+把描述系统状态的$n$个状态变量$x_1(t),x_2(t),\cdots,x_n(t)$看作向量$\mathbf x(t)$的分量，则向量$\mathbf x(t)$称为$n$维状态向量。
+
+\paragraph{状态空间}
+以$n$维状态变量$x_1 ~ x_n$维坐标轴构成的$n$维空间称为状态空间，由状态变量的所有取值构成。\\
+在特定时刻，状态向量是状态空间的一点。
+
+\paragraph{状态方程}
+描述\textcolor{red}{状态变量、输入变量和输出变量}之间的内在关系的数学方程式，对于连续系统常常是一个或一组\textcolor{red}{一阶微分方程}。
+
+\subsubsection{如何获取线性状态方程？}
+\paragraph{From physical laws} Example 1\\
+考虑如下RLC电路：\\
+\begin{figure}[h]
+    \centering
+    \begin{circuitikz}
+        % 定义节点
+        \draw
+        (0,0) to[I, i=$i_s(t)$, l^=$u(t)$, -] (0,2) % 电流源 I_s，标注电流 i_s(t) 和电压 V_s
+        to[short, -*] (2,2) % 连接到左侧
+        to[C, v=$V_C$, i=$i_C$, -] (2,0) % 电容 C，标注电压 V_C 和电流 i_C
+        to[short, *-] (0,0) % 返回起点
+        
+        (2,2) to[L, v=$V_L$, i=$i_L$, -] (4,2) % 电阻 R，标注电压 V_R 和电流 i_R
+        to[R, v^=$V_o$, i=$i_R$, -] (4,0) % 电感 L，标注电压 V_L 和电流 i_L
+        to[short] (2,0); % 连接到电容
+    \end{circuitikz}
+\end{figure}
+
+其中，$u(t)$是输入（此处为\textcolor{red}{电流源}），$V_0$是输出（为施加在电阻$R$两端的\textcolor{red}{电压}）
+\paragraph{Applying KCL gives:}$i_c+i_l=u(t)$
+\paragraph{Applying KVL gives:}$V_l+V_o-V_c=0$
+\paragraph{Laws:}$$
+\begin{cases}
+    i_c=c\frac{dV_c}{dt}\\
+    V_l=L\frac{di_l}{dt}\\
+    V_o=Ri_R=Ri_l
+\end{cases}\implies
+\begin{cases}
+    C\frac{dV_c}{dt}+i_l=u\\
+    L\frac{di_l}{dt}+Ri_l-V_c=0
+\end{cases}\implies
+\begin{cases}
+    \frac{dV_c}{dt}=\frac{-i_l}{C}+\frac{u}{C}\\
+    \frac{di_l}{dt}=\frac{-R}{L}i_l+\frac{V_c}{L}
+\end{cases}$$
+\paragraph{or matrix form($V_C$and$i_l$ are chosen as the state variables):}
+$$\begin{bmatrix}
+    \frac{dV_c}{dt} \\
+    \frac{di_l}{dt}
+\end{bmatrix} = \begin{bmatrix}
+    0& -\frac{1}{C}\\
+    \frac{1}{L}& \frac{-R}{L}
+\end{bmatrix}
+\begin{bmatrix}
+    V_c \\
+    i_l
+\end{bmatrix}+
+\begin{bmatrix}
+    \frac{1}{C} \\
+    0
+\end{bmatrix}u=Ax+Bu\\
+V_o=Ri_R=Ri_l=\begin{bmatrix}
+    0&R
+\end{bmatrix}
+\begin{bmatrix}
+    V_c\\
+    i_l
+\end{bmatrix}$$
+上述两个方程分别称作\textcolor{red}{状态方程}和\textcolor{red}{输出方程}。
+
+\paragraph{From transfer function} Example 2\\
+待补充
+\paragraph{From higher order ODE's} Example 3\\
+待补充\\
+
+由例3知，系统\textcolor{red}{状态空间表达式不是唯一的}。选取不同的状态变量，便会有不同的状态空间表达式，但
+它们都描述了同一个系统。\textcolor{red}{则可推断，描述同一系统的不同状态空间表达式之间一定存在着某种
+线性变换关系}\\
+只要令$\mathbf x=P\bar{\mathbf x}$，$P$为非奇异变换矩阵，则可完成状态变量之间的变换，\textcolor{red}{
+若取任意的非奇异变换$P$，则可变换出无穷多组状态变量}，这就说明状态变量的选择不唯一。
+
+\begin{summary}
+    \begin{enumerate}
+        \item 系统的状态变量是描述系统内部特性的一组变量，通常希望这组变量的个数最少，但表示方式可以不同。
+        \item 这样就有一个适当选取状态变量，以便用它来描述系统时，有尽可能简明的形式，方便研究该系统的特性。
+        这就是所谓的系统的“标准型”问题。
+        \item 问题在于如何选取坐标系，使得系统具有不同的“标准型”形式。
+    \end{enumerate}
+\end{summary}
+
+\subsubsection{状态空间表达式的线性变换}
+$$
+\begin{cases}
+    \frac{dx}{dt}=Ax+bu\\
+    y=Cx
+\end{cases}\xrightarrow[x=P\bar x \text{变换后}]{\text{经非奇异变换}}
+\begin{cases}
+    \frac{dx}{dt}=(P^{-1}AP\bar x)+(P^{-1})Bu\\
+    y=C(P\bar x)
+\end{cases}
+$$
+\begin{itemize}
+    \item 化$A$阵为对角型
+    \item 化$A$阵为约当型
+    \item 化$A$阵友矩阵（能控系统为能控标准型）
+\end{itemize}
+
+\subsection{控制系统的状态流图模型}
+\subsection{线性控制系统和非线性系统的线性化}
+\subsubsection{线性控制系统}
+\paragraph{线性控制系统一般形式是}
+\begin{align*}
+    \dot x &= A(t)x + B(t)u \\
+    y &= C(t)x+D(t)u
+\end{align*}
+式中$A(t)、B(t)、C(t)、D(t)$是适当维数的矩阵。线性控制系统具有很多好的性质，
+比较容易处理，因此当可以在一定精度范围内用线性模型近似时，尽量采用近似的线性模型。\\
+实际上，任何控制系统都具有一定的非线性成分，非线性的影响较大的系统，在一定条件下也可以线性化。\\
+在系统状态变化不剧烈（不远离平衡点）的情况下，可以进行线性化。
+
+\begin{key}
+    针对\textcolor{red}{原非线性模型}进行的非线性控制技术往往能取得更好的控制精度，但非线性
+    控制方法的设计与分析更具挑战性。
+\end{key}
+
+\subsubsection{非线性（死区、迟滞、饱和）控制系统在工作点附近的线性化}
+因为非线性微分方程求解上的困难，需要借助工作点附近的线性化模型来研究它的某个响应（一定输入和一定初始条件下的响应）
+受扰动时的特性，即输入和初值条件小范围变化对系统响应带来的影响。\\
+
+非线性系统工作点附近的线性化模型可以用来描述初始条件摄动和输入摄动下工作点附近解的摄动特性，通过对解的偏差特性
+的研究来讨论工作点的稳定性和收敛性等。\\
+
+对$n$阶$m$维输入$r$维输出的非线性系统
+\begin{align*}
+    \dot x &= f(x,u) \\    
+    y &= g(x,u)
+\end{align*}
+设它在标称初始条件$x_e(t_0)=x_{e0}$，标称输入$u_e(t)$下的解为$x_e(t)$，即标称解满足
+\begin{align*}
+    \dot x_e &= f(x_e, u_e)\quad x_e(t_0)=x_{e0},t\geq t_0\\
+    y_e &= g(x_e, u_e)
+\end{align*}
+现假设初始条件$x_{e0}$的基础上，输入在$u_e(t)$的基础上发生改变，即设$x_e(t_0)+\tilde{x}(t_0)=x_{e0}+\tilde{x}_0$，
+$u(t)=u_e(t)+\tilde{u}(t)$，此时系统新的解满足
+\begin{align*}
+    \dot x_e + \dot{\tilde{x}}&=f(x_e+\tilde{x}, u_e+\tilde{u})\quad x_e(t_0)+\tilde{x}(t_0)=x_{e0}+\tilde{x}_0,t\geq t_0\\
+    y_e + \tilde{y} &= g(x_e+\tilde{x}, u_e+\tilde{u})
+\end{align*}
+上述两式相减得到解的增量$\tilde{x}(t)$满足的微分方程为
+\begin{align*}
+    \dot{\tilde{x}}&=f(x_e+\tilde{x}, u_e+\tilde{u})-f(x_e, u_e) \quad \tilde{x}(t_0)=\tilde{x}_0,t\geq t_0\\
+    \tilde{y} &= g(x_e+\tilde{x}, u_e+\tilde{u})-g(x_e, u_e)
+\end{align*}
+将上式右侧的函数增量用泰勒级数表示，忽略高次项，得工作点附近响应增量满足的线性化微分方程为
+\begin{align*}
+    \dot{\tilde{x}}&=\frac{\partial f(x,u)}{\partial x}\bigg |_{x_e,u_e}\tilde{x}+\frac{\partial f(x,u)}{\partial u}\bigg |_{x_e,u_e}\tilde{u}=A(t)\tilde{x}+B(t)\tilde{u}\quad \tilde{x}(t_0)=\tilde{x}_0,t\geq t_0\\
+    \tilde{y} &= \frac{\partial g(x,u)}{\partial x}\bigg |_{x_e,u_e}\tilde{x}+\frac{\partial g(x,u)}{\partial u}\bigg |_{x_e,u_e}\tilde{u}=C(t)\tilde{x}+D(t)\tilde{u}
+\end{align*}
+
+\paragraph{静态工作点}
+对于非线性系统，如果$x_0$满足$$\dot x_0=f(x_0,u_0)=0\quad x(t_0)=x_0$$
+则称$x_0$为系统在$u_0(t)$作用下的一个平衡态。\\
+
+显然，平衡态是系统的常值解，也称为静态解（静态工作点）或稳态解（稳态工作点）。通常在静态工作点附近线性化模型。
+\begin{key}
+    平衡点：非线性系统中使各状态变量导数均为0的点。\\
+    工作点：系统实际工作状态下的状态变量，不一定是平衡点。
+\end{key}
+
+\paragraph{e.g.}求以下系统
+\begin{align*}
+    \dot x_1&=x_2 \\
+    \dot x_2&=x_1+x_2+x_2^2+2u \\
+    y &= x_1+x_2^2
+\end{align*}
+在$x_0=0$处线性化
+\paragraph{解}系统的状态空间表达式(s.s.)
+\begin{align*}
+    f_1(x_1,x_2,u)&=x_2 \\
+    f_2(x_1,x_2,u)&=x_1+x_2+x_2^2+2u \\
+    g(x_1,x_2,u)&= x_1+x_2^2
+\end{align*}
+求平衡点
+\begin{align*}
+    \dot x_1 &=x_2 =0 \\
+    \dot x_2 &=x_1+x_2+x_2^2+2u =0 \\
+    y &= x_1+x_2^2 =0
+\end{align*}
+$$
+A = 
+\begin{bmatrix}
+    \frac{\partial f_1}{\partial x_1}\bigg |_{x_0} & \frac{\partial f_1}{\partial x_2}\bigg |_{x_0} \\
+    \frac{\partial f_2}{\partial x_1}\bigg |_{x_0} & \frac{\partial f_2}{\partial x_2}\bigg |_{x_0}
+\end{bmatrix}=
+\begin{bmatrix}
+    0 & 1 \\
+    1 & 1
+\end{bmatrix}
+\quad
+B = 
+\begin{bmatrix}
+    \frac{\partial f_1}{\partial u}\bigg |_{x_0} \\
+    \frac{\partial f_2}{\partial u}\bigg |_{x_0}
+\end{bmatrix}=
+\begin{bmatrix}
+    0 \\
+    2
+\end{bmatrix}
+\quad
+C = 
+\begin{bmatrix}
+    \frac{\partial g}{\partial x_1}\bigg |_{x_0} & \frac{\partial g}{\partial x_2}\bigg |_{x_0}
+\end{bmatrix}=
+\begin{bmatrix}
+    1 & 0
+\end{bmatrix}
+\quad
+D = 
+\begin{bmatrix}
+    \frac{\partial g}{\partial u}\bigg |_{x_0}
+\end{bmatrix}=
+\begin{bmatrix}
+    0
+\end{bmatrix}
+$$
+
+\section{连续时间线性控制系统的动态响应}
+\paragraph{定量分析：}对系统的运动规律进行精确的研究，即定量地确定系统由外部激励作用引起的响应
+\subsection{线性定常连续系统(LTI)的动态响应}
+\subsubsection{LTI控制系统}
+\begin{align*}
+    \dot x(t) &= A(t)x(t) + B(t)u(t) \\
+    x(t_0) &= x_0
+\end{align*}
+$$t\geq t_0,\mathbf x\in R^n, \mathbf u \in R^m$$
+在此，$x_0$称为系统的初始条件，$u(t)$则称为该系统的控制输入。可看出，上式为\textcolor{red}{非齐次矩阵微分方程}。\\
+研究LTI系统的动态响应，就是考虑该系统在控制作用$u(t)$作用下的强制运动。
+
+\subsubsection{矩阵方程的解}
+解的形式$$x(t)=e^{A(t-t_0)}x(t_0)+\int_{t_0}^{t}e^{A(t-\tau)}Bu(\tau)\,d\tau$$  
+证明
+\begin{itemize}
+    \item Integration method：积分法\\
+    \begin{align*}
+        \frac{d}{dt}(e^{-At}x(t))&=-Ae^{-At}x(t)+e^{-At}\dot x(t)\\
+        &=e^{-At}[\dot x(t)-Ax(t)]
+    \end{align*}
+    $$e^{-At}(\dot x(t)-Ax(t))=e^{-At}Bu(t)$$
+    由上式$$\frac{d}{dt}(e^{-At}x(t))=e^{-At}Bu(t)$$
+    求积分$$e^{-At}x(t)-e^{-At_0}x(t_0)=\int_{t_0}^{t}e^{-A\tau}Bu(\tau)\,d\tau $$
+    \begin{align*}
+        x(t)&=e^{A(t-t_0)}x(t_0)+\int_{t_0}^{t}e^{A(t-\tau)}Bu(\tau)\,d\tau\\
+        &=\underbrace{\Phi(t-t_0)x(t_0)}_{\text{初始状态引起的自由运动}}+
+        \underbrace{\int_{t_0}^{t}\Phi(t-\tau)Bu(\tau)\,d\tau}_{\text{控制激励引起的强制运动}}
+    \end{align*}
+    \item Laplace transform method：拉普拉斯变换法\\
+    \begin{align*}
+        \mathcal L[\dot x(t)]=\mathcal L[Ax(t)+Bu(t)]\\
+        sX(s)-x(0)=AX(s)+BU(s)
+    \end{align*}
+    那么，$x(t)=L^{-1}[(sI-A)^{-1}x(0)]+L^{-1}[(sI-A)^{-1}BU(s)]$
+    $$\because L^{-1}[F_1(s)F_2(s)]=\int_{0}^{t}f_1(t-\tau)f_2(\tau)\,d\tau=\int_{0}^{t}f_1(t)f_2(t-\tau)\,d\tau$$
+    $$\therefore x(t)=e^{At}x(0)+\int_{0}^{t}e^{A(t-\tau)}Bu(\tau)\,d\tau=e^{At}x(0)+\int_{0}^{t}e^{At}Bu(t-\tau)\,d\tau$$
+    
+    \item 幂级数法
+    \begin{align*}
+        x(t)&=b_0+b_1t+\cdot+b_nt^n+\cdots\\
+        \dot{x(t)}&=b_1+2b_2t+\cdots+nb_{n-1}t^{n-1}+\cdots\\
+        &=A(b_0+b_1t+\cdots+b_nt^n+\cdots)
+    \end{align*}
+    得
+    \begin{align*}
+        b_1 &= Ab_0\\
+        b_2 &= \frac{1}{2}Ab_1=\frac{1}{2}A^2b_0\\
+        b_3 &= \frac{1}{3!}Ab_2=\frac{1}{3!}A^3b_0\\
+        \vdots\\
+        b_k &= \frac{1}{k!}Ab_{k-1}=\frac{1}{k!}A^kb_0
+    \end{align*}
+    令$t=0,b_0=x(0)$，得
+    $$x(t)=b_0(1+At+\frac{(At)^2}{2!}+\cdots+\frac{(At)^k}{k!}+\cdots)=x_0e^{At}$$
+    $$x(t)=x_0e^{A(t-t_0)}$$其中$\Phi(t)=e^{A(t-t_0)}$称为状态转移矩阵
+\end{itemize}
+
+\subsection{$e^{At}$(解)的求法}
+\subsubsection{幂级数法}
+$$e^{At}=\sum_{k=0}^{\infty}\frac{A^k}{k!}t^k$$若$A$不满秩，能够在有限幂次$k_0$使$A^{k_0}=0$
+\subsubsection{拉普拉斯变换法}
+$$e^{At}=L^{-1}[(sI-A)^{-1}]$$
+\paragraph{例}Consider the following state equation:
+$$\begin{bmatrix}
+    \dot x_1 \\
+    \dot x_2
+\end{bmatrix} = \begin{bmatrix}
+    0 & 1\\
+    -2 & -3
+\end{bmatrix}\cdot\begin{bmatrix}
+        x_1\\
+        x_2
+\end{bmatrix}+\begin{bmatrix}
+    0\\
+    1
+\end{bmatrix}\cdot u$$
+and $x(0)=[x_1(0),x_2(0)]^T$.Assuming u(t)=1(t),find its Dynamic Response.  
+\paragraph{解}
+$$\because sI-A=\begin{bmatrix}
+    s & 0\\
+    0 & s
+\end{bmatrix}-\begin{bmatrix}
+    0 & 1\\
+    -2 & -3
+\end{bmatrix}=\begin{bmatrix}
+    s & -1\\
+    2 & s+3
+\end{bmatrix}$$
+$$\therefore (sI-A)^{-1}=\frac{(sI-A)^*}{|sI-A|}=\frac{1}{(s+1)(s+2)}\begin{bmatrix}
+    s+3 & 1\\
+    -2 & s
+\end{bmatrix}=\begin{bmatrix}
+    \frac{2}{s+1}-\frac{1}{s+2} & \frac{1}{s+1}-\frac{1}{s+2}\\
+    -\frac{1}{s+1}+\frac{2}{s+2} & -\frac{1}{s+1}+\frac{2}{s+2}
+\end{bmatrix}$$
+$$\therefore \Phi(t)=L^{-1}[(sI-A)^{-1}]=\begin{bmatrix}
+    2e^{-t}-e^{-2t} & e^{-t}-e^{-2t}\\
+    -2e^{-t}+2e^{-2t} & -e^{-t}+2e^{-2t}
+\end{bmatrix}$$
+$\because u(t)=1,u(t-\tau)=1$,then $x(t)=\Phi(t)x(0)+\int_{0}^{t}\Phi(t)B\,d\tau$\\
+$$\int_{0}^{t}\begin{bmatrix}
+    e^{-\tau}-e^{-2\tau}\\
+    -e^{-\tau}+2e^{-2\tau}
+\end{bmatrix}\,d\tau=\begin{bmatrix}
+    -e^{-\tau}+\frac{1}{2}e^{-2\tau}\\
+    e^{-\tau}-e^{-2\tau}
+\end{bmatrix}\bigg|_{0}^{t}=\begin{bmatrix}
+    -e^{-t}+\frac{1}{2}e^{-2t}+\frac{1}{2}\\
+    e^{-t}-e^{-2t}
+\end{bmatrix}$$
+$$\therefore x(t)=\begin{bmatrix}
+    x_1(t)\\
+    x_2(t)
+\end{bmatrix}=\begin{bmatrix}
+    2e^{-t}-e^{-2t} & e^{-t}-e^{-2t}\\
+    -2e^{-t}+2e^{-2t} & -e^{-t}+2e^{-2t}
+\end{bmatrix}\begin{bmatrix}
+    x_1(0)\\
+    x_2(0)
+\end{bmatrix}+\begin{bmatrix}
+    -e^{-t}+\frac{1}{2}e^{-2t}+\frac{1}{2}\\    
+    e^{-t}-e^{-2t}
+\end{bmatrix}$$
+\begin{theorem}\label{KH}{凯莱-哈密顿定理\\}
+$n$阶矩阵$A$的特征多项式$$f(\lambda)=|\lambda I-A|=\lambda^n+a_{n-1}\lambda^{n-1}+\cdots+a_1\lambda+a_0$$
+则$A$满足其特征方程$$f(A)=A^n+a_{n-1}A^{n-1}+\cdots+a_1A+a_0I$$
+\end{theorem}
+\paragraph{例}计算指数$e^{At}$，其中$A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}$\\
+$A$的特征多项式为：$$|sI-A|=\begin{vmatrix}
+    s & -1 \\
+    2 & s+3
+\end{vmatrix}=s^2+3s+2=(s+2)(s+1)$$
+解得特征根为$s=-1$和$s=-2$\\
+设\textcolor{red}{$e^{At}=\alpha_0I+\alpha_1A$}
+\begin{align*}
+    e^{-t}&=\alpha_0(t)+\alpha_1(t)\cdot(-1)\\
+    e^{-2t}&=\alpha_0(t)+\alpha_1(t)\cdot(-2)\\
+\end{align*}
+解得
+\begin{align*}
+    \alpha_0(t)&=2e^{-t}-e^{-2t}\\
+    \alpha_1(t)&=e^{-t}-e^{-2t}
+\end{align*}故
+\begin{align*}
+    e^{At}&=\alpha_0I+\alpha_1A\\
+    &=(2e^{-t}-e^{-2t})\begin{bmatrix}
+        1&0 \\
+        0&1
+    \end{bmatrix}+(e^{-t}-e^{-2t})\begin{bmatrix}
+        0&1 \\
+        -2&-3
+    \end{bmatrix}\\
+    &=\begin{bmatrix}
+        2&1 \\
+        -2&-1
+    \end{bmatrix}e^{-t}+\begin{bmatrix}
+        -1&-1 \\
+        2&2
+    \end{bmatrix}e^{-2t}\\
+    &=\begin{bmatrix}
+        2e^{-t}-e^{-2t}&e^{-t}-e^{-2t} \\
+        -2e^{-t}+2e^{-2t}&-e^{-t}+2e^{-2t}
+    \end{bmatrix}
+\end{align*}
+\begin{summary}
+    \begin{enumerate}
+        \item 计算$(\lambda I-A)$特征根，其中$A\in \mathbb R^n$
+        \item 求解方程：
+        \begin{align*}
+            e^{\lambda_1 t}&=\alpha_0+\alpha_1\lambda_1+\cdots+\alpha_n\lambda_n^n\\
+            e^{\lambda_2 t}&=\alpha_0+\alpha_1\lambda_2+\cdots+\alpha_n\lambda_n^n\\
+            &\vdots\\
+            e^{\lambda_n t}&=\alpha_0+\alpha_1\lambda_n+\cdots+\alpha_n\lambda_n^n   
+        \end{align*}共$n$个式子
+        \item 解得$\alpha_0, \alpha_1, \cdots, \alpha_n$，带入$e^{At}=\alpha_0I+\alpha_1A+\cdots+\alpha_nA^n$
+    \end{enumerate}
+\end{summary}
+\subsection{状态转移矩阵的运算性质}
+\begin{enumerate}
+    \item 可分离性\\
+    设$\Phi(t)$是初值问题的齐次方程：$\dot x = A(t)x$的一个基本解，即$\Phi(t)$是一个
+    以上面的齐次方程的$n$个线性无关解向量构成的矩阵，则$$\Phi(t,t_0)=\Phi(t)\Phi^{-1}(t_0)$$
+    \item 唯一性：初值问题方程的状态转移矩阵是唯一的。
+    \item 传递性：对任意$t_0,t_1,t_2$，有$$\Phi(t_2,t_1)\Phi(t_1,t_0)=\Phi(t_2,t_0)$$
+    \item 可逆性：$\Phi(t,t_0)$可逆，并有$\Phi^{-1}(t,t_0)=\Phi(t_0,t)$
+\end{enumerate}
+\subsection{线性时变连续系统的动态响应}
+\paragraph{初值问题}$$\begin{cases}
+    \dot x = A(t)x + B(t)u \\
+    x(t_0) = x_0
+\end{cases}$$
+的解为
+$$x(t)=\Phi(t,t_0)x_0+\int_{t_0}^{t}\Phi(t,\tau)B(\tau)u(\tau)\,d\tau$$
+式中$\phi(t,t_0)$是初值问题的状态转移矩阵。它是下列微分方程组的初值问题的解：
+$$\begin{cases}
+    \dot\Phi(t,t_0) = A(t)\Phi(t,t_0) \\
+    \Phi(t_0,t_0) = I
+\end{cases}$$
+
+\section{定常线性系统的传递函数阵}
+\paragraph{定义}初始条件为零时，输出向量的拉氏变换与输入向量的拉氏变换式之间的传递关系称为
+传递函数矩阵，简称传递矩阵。设系统的动态方程为：
+\begin{align*}
+    \dot{x(t)}&=Ax(t)+Bu(t)\\
+    y(t)&=Cx(t)+Du(t)\\
+    x(0)&=0
+\end{align*}
+进行拉氏变换，有可动边界问题$$sX(s)=AX(s)+BU(s), Y(s)=CX(s)+DU(s)$$则
+\begin{align*}
+    X(s)&=(sI-A)^{-1}BU(s)\\
+    Y(s)&=[C(sI-A)^{-1}B+D]U(s)=G(s)U(s)
+\end{align*}
+系统的传递函数矩阵表达式为$$G(s)=C(sI-A)^{-1}B+D$$
+\section{离散时间线性控制系统的动态响应}
+\paragraph{状态转移矩阵有类似的四条性质：}
+\begin{enumerate}
+    \item 可分离性：
+    对于与系统状态方程对应的齐次方程的任一基本矩阵$\Phi(k)$成立$$\Phi(k,k_0)=\Phi(k)\Phi^{-1}(k_0)$$
+    \item 唯一性：系统状态方程状态转移矩阵唯一
+    \item 传递性：对任意时刻$k_1,k_2,k_3$有$\Phi(k_3,k_2)\Phi(k_2,k_1)=\Phi(k_3,k_1)$
+    \item 可逆性：$\Phi(k,k_0)$可逆，并且有$\Phi^{-1}(k,k_0)=\Phi(k_0,k)$
+\end{enumerate}
+\paragraph{类似于连续时间线性系统，状态方程有解}$$x(k)=\Phi(k,k_0)x(k_0)+\sum_{j=k_0}^{k-1}\Phi(k,j+1)B(j)u(j)$$
+状态方程和输出方程描述的离散时间线性系统的输出响应为：$$y(k)=C(k)\Phi(k,k_0)x(k_0)+C(k)\sum_{j=k_0}^{k-1}\Phi(k,j+1)B(j)u(j)+D(k)u(k)$$
+\paragraph{对离散时间定常线性系统：}
+\begin{align*}
+    x(k+1)&=Ax(k)+Bu(k) \\
+    y(k)&=Cx(k)+Du(k)
+\end{align*}则有
+$$\Phi(k,k_0)=A^{k-k_0}$$
+$$x(k)=A(k-k_0)x(k_0)+\sum_{j=k_0}^{k-1}A(k-j-1)Bu(j)$$
+$$y(k)=CA^{k-k_0}x(k_0)+\sum_{j=k_0}^{k-1}CA(k-j-1)Bu(j)+Du(k)$$
+\section{连续时间线性系统的离散化}
+当我们对线性控制系统应用数字计算机时，需要将线性连续时间系统离散化。
+\subsection{离散化方法}
+设计算机控制系统的采样周期为$T$，那么在第$k$个时间周期$u(t)$取常值，即在区间$[kT,(k+1)T]$上，
+$u(t)=u(kT)$。简记$u(kT)=u(k),x(kT)=x(k)$，对$t=t_{k+1}=(k+1)T$和$t_0=t_k=kT$应用解式
+$$\chi(t)=\Phi(t,t_0)\chi_0+\int_{t_0}^{t}\Phi(t,\tau)B(\tau)u(\tau)\,d\tau$$
+可得
+$$\chi(k+1)=\Phi(t_{k+1},t_k)\chi_0+[\int_{t_k}^{t_{k+1}}\Phi(t_{k+1},\tau)B(\tau)\,d\tau]u(k)$$
+于是得到离散化的状态方程：\begin{align*}\chi(k+1)&=F(k)\chi(k)+G(k)u(k)\\&=\Phi(t_{k+1},t_k)\chi(k)+\int_{t_k}^{t_{k+1}}\Phi(t_{k+1},\tau)B(\tau)\,d\tau u(k)\end{align*}
+对连续的定常线性系统$\frac{dx}{dt}=Ax+Bu$，按上面的方法离散化得到
+$$\chi(k+1)=F\chi(k)+Gu(k)$$其中$$F=e^{A(t_{k+1}-t_k)},G=\int_{t_k}^{t_{k+1}}e^{A\tau}\,d\tau B$$
+\begin{proof}
+    $$\chi(t)=e^{A(t-t_0)}\chi_(t_0)+\int_{t_0}^{t}e^{A(t-\tau)}Bu(\tau)\,d\tau$$
+    由$t_0=kT,t=(k+1)T$，得$$\chi[(k+1)T]=e^{AT}\chi(kT)+\int_{KT}^{(K+1)T}e^{A[(K+1)T-\tau]}B\tau\,d\tau$$
+    令$dt=-d\tau,k=0$，则积分项变为$-\int_{T}^{0}e^{At}B\,dt=\int_{0}^{T}e^{At}B\,dt$
+\end{proof}
+
+
+当周期$T$很小，而系统对精度有要求不高时，可简单的采用以差商代替微商的方法将连续时间系统离散化。即令
+$$\frac{d\chi}{dt}\approx\frac{\chi(k+1)-\chi(k)}{T}$$于是状态方程化为
+$$\frac{\chi((k+1)T)-\chi(kT)}{T}=A\chi(kT)+Bu(kT)$$于是得到近似的离散化的状态方程：
+$$\chi(k+1)=(I+AT)\chi(k)+TBu(k)$$显然上式相当于只取到$T$的一次项，即采用了近似关系
+$$e^{AT}\approx I+AT,\quad \int_{0}^{T}e^{A\tau}\,d\tau= \int_{0}^{T}(I+A\tau)\,d\tau=T+\frac{1}{2}T^2\approx T$$
+
+\paragraph{例}对$$\dot x(t)=
+\begin{bmatrix}
+    0 & 1 \\ 0 & -2
+\end{bmatrix}x(t)+\begin{bmatrix}
+    0\\1
+\end{bmatrix}u(t)$$离散化
+$$\chi(k)=e^{AT}x(k)+\int_{0}^{T}e^{At}\,dtBu(k)$$
+
+\begin{itemize}
+    \item 拉氏变换法\\
+    \begin{align*}F(t)&=e^{At}=L^{-1}[(sI-A)^{-1}]\\&=L^{-1}\begin{bmatrix}s & -1 \\ 0 & s+2\end{bmatrix}^{-1}
+        =L^{-1}\begin{bmatrix}\frac{1}{s} & -\frac{1}{s(s+2)} \\ 0 & \frac{1}{s+2}\end{bmatrix}\\
+        &=\begin{bmatrix}1 & \frac{1}{2}-\frac{1}{2}e^{-2t} \\ 0 & e^{-2t}\end{bmatrix}
+    \end{align*}
+    \begin{align*}
+        G(t)&=e^{At}B=\begin{bmatrix}
+            1 & \frac{1}{2}-\frac{1}{2}e^{-2t} \\ 0 & e^{-2t}
+        \end{bmatrix}
+        \begin{bmatrix}
+            0 \\ 1
+        \end{bmatrix}\\
+        &=\begin{bmatrix}
+            \frac{1}{2}-\frac{1}{2}e^{-2t} \\ e^{-2t}
+        \end{bmatrix}
+    \end{align*}
+    \item 凯莱——哈密顿法\\
+    \begin{enumerate}
+        \item 计算$A$特征根，$$det(\lambda I-A)=\begin{bmatrix}
+            \lambda & -1 \\ 0 & \lambda+2
+        \end{bmatrix}=\lambda(\lambda+2)$$解得特征根为$\lambda_1=0,\lambda_2=-2$
+        \item 应用凯莱——哈密顿方程：
+        \begin{align*}
+            e^{\lambda_1 t}=1&=\alpha_0(t)\\
+            e^{\lambda_2 t}=e^{-2t}&=\alpha_0(t)-2\alpha_1(t)\\
+        \end{align*}
+        解得$\alpha_0(t)=1,\alpha_1(t)=\frac{1}{2}(1-e^{-2t})$
+        $$e^{At}=\alpha_0I+\alpha_1A=I+\begin{bmatrix}
+            0 & \frac{1}{2}-\frac{1}{2}e^{-2t} \\ 0 & e^{-2t}-1
+        \end{bmatrix}=\begin{bmatrix}
+            1 & \frac{1}{2}-\frac{1}{2}e^{-2t} \\ 0 & e^{-2t}
+        \end{bmatrix}$$
+    \end{enumerate}
+\end{itemize}
+
+\section{应用Matlab命令求传递函数阵}
+
+\chapter{控制系统导论——倒立摆}
+
+\chapter{控制系统的结构性质}
+\section{线性定常系统的能控性与能观测性的概念}
+\subsection{Introduction}
+能控性与能观性的概念由Kalman在1960年提出，能观能控是判断线性系统的一个实现优良的2点重要准则。
+\subsection{Controlability}
+\subsubsection{能控性}
+对于系统$\dot x=Ax+Bu$，设$x_0$是控制系统在$t_0$时刻的状态，如果存在一个有限时刻$t_1>t_0$和电压
+$u(t),t_0\leq t\leq t_1$，在$u(t)$的作用下将系统的状态$x_0$在$t_1$时刻转移到原点，则称状态$x_0$
+是能控的（可控的）。\\
+
+如果以上系统在任意状态下都是能控的，则称为完全能控的，简称$(A,B)$能控。
+
+\subsubsection{能达性}
+对于上面的系统，若存在$x(t_0)=0$转移到$x(t_f)=x_f$的控制作用，则称状态$x_f$是能达的。
+若每个状态都是能达的，则称为完全能达的。
+\begin{key}
+    \begin{enumerate}
+        \item 对于定常线性系统而言，能控与能达是等效的。
+        \item 对于定常线性系统的能控性也可采用如下的定义：对系统在$t_0$的任意初始状态$x_1$，都存在有限
+        时间$t_1>t_0$和$u(t),(t_0\leq t\leq t_1)$，使在$u(t)$的作用下将系统的状态$x_0$在$t_1$
+        转移到$x_1$，则称该LTI系统是能控的。
+        \item 实现上述状态转移的控制向量是$$u(t)=B^Te^{-A^Tt}\{W^{-1}(t_0,t_1)[e^{-At_1}x_1-e^{-At_0}x_0]\}$$
+        \item 一级倒立摆是完全能控的：当摆杆稍稍偏离垂直位置时，总可以通过在小车上施加适当的外力，使得摆杆
+        推回到垂直位置（零状态）。
+    \end{enumerate}
+\end{key}
+
+\subsection{Observability}
+\subsubsection{系统完全能观测性}
+$$\begin{cases}
+    \dot x = Ax+Bu \\
+    y = Cx
+\end{cases}$$
+对于上式所示系统的输入为零，如果对系统的任意给定的初始状态$x_0$都存在有限时刻$t_1>t_0$，使得
+通过在时间区间$[t_0,t_1]$上的输出$y(t)$能唯一确定初始状态$x_0$，则称系统是完全能观测的，简记为
+$(C,A)$能观测。
+
+\section{线性定常连续系统的能控性判据}
+\subsection{引理2-1及其证明}
+\subsubsection{引理2-1}
+对线性定常系统$$\dot x = Ax+Bu$$完全能控的充分条件是对任意$x_0$，存在$t_1$和$u(t),t_0\leq t\leq t_1$，使得
+$$x_0=-\int_{0}^{t_1}e^{-A\tau}Bu(\tau)\,d\tau$$
+\begin{proof}
+    假设$(A,B)$能控，由定义，对任意初始状态$x_0$，存在$t_1>0$和$u(t),t_0\leq t\leq t_1$，使得
+    $$0=x(t_1)=e^{At_1}x_0+\int_{0}^{t_1}e^{A(t_1-\tau)}Bu(\tau)\,d\tau$$即
+    $$x_0=-\int_{0}^{t_1}e^{-A\tau}Bu(\tau)\,d\tau$$
+\end{proof}
+\subsection{凯莱-哈密顿定理及推论}
+\hyperref[KH]{凯莱——哈密顿定理}，有以下2个推论：
+\subsubsection{推论1}
+矩阵$A$的$k(k\geq n)$次幂可表示为$A$的$(n-1)$阶多项式
+$$A^k=\sum_{m=0}^{n-1}\alpha_mA^m,\qquad k \geq n$$
+\subsubsection{推论2}
+矩阵指数$e^{At}$可表示为$A$的$(n-1)$阶多项式
+$$e^{At}=\sum_{m=0}^{n-1}\alpha_m(t)A^m$$
+
+\subsection{LTI系统的能控性判据}
+$n$维定常线性系统$\dot x = Ax+Bu$完全能控的充分必要条件是下列互相等价的任何一个条件满足：
+\begin{enumerate}
+    \item 能控性矩阵$U=\begin{bmatrix}
+        B&AB&A^2B&\cdots&A^{n-1}B
+    \end{bmatrix}$秩为$n$。
+    \item $e^{-At}B$的所有行在$[0,\infty]$上线性无关。
+    \item 对任$t_1>t_0$，能控性克莱姆矩阵$W(t_0,t_1)=\int_{t_0}^{t_1}e^{-A\tau}BB^Te^{A^T\tau}\,d\tau$非奇异
+    \item 对$A$的每个特征值$\lambda$，矩阵$\begin{bmatrix}
+        \lambda I-A & \vdots & B
+    \end{bmatrix}$秩为$n$。
+\end{enumerate}
+
+\subsection{能控性判据的证明}
+待补充
+\subsection{约当规范性判据}
+线性定常连续系统$\dot x=Ax=Bu$完全能控的充分必要条件两种情况：
+\begin{enumerate}
+    \item 矩阵$A$的特征值两两相异。线性变换可将系统状态方程变为对角线规范型：
+    $$\dot{\bar{x}}=\begin{bmatrix}
+        \lambda_1 &&&\\
+        &\lambda_2&&\\
+        &&&\ddots&\\
+        &&&&\lambda_n
+    \end{bmatrix}\bar{x}+\bar{B}u$$
+    则系统完全能控的充分必要条件是上式中，$\bar B$不包含元素全为零的行。
+    \item 矩阵$A$的特征值为$\lambda_1(\sigma_1\text{重}),\cdots,\lambda_l(\sigma_l\text{重})$，且$\sigma_1+\sigma_2+\cdots+\sigma_l=1$。
+    线性变换可将系统状态方程变为约当规范型：
+    $$\dot{\hat{x}}=\begin{bmatrix}
+        \lambda_1 &1&&\\
+        &\lambda_2&1&\\
+        &&&\ddots&1\\
+        &&&&\lambda_n
+    \end{bmatrix}\hat{x}+\hat{B}u$$
+\end{enumerate}
+\paragraph{例}
+\begin{enumerate}
+    \item $\dot x=\begin{bmatrix}
+        \lambda_1 & 0\\
+        0 & \lambda_2
+    \end{bmatrix}x+\begin{bmatrix}
+        0\\
+        b_2
+    \end{bmatrix}u\qquad$由$u\rightarrow x_2 \centernot\rightarrow x_1\rightarrow$不能控
+    \item $\dot x=\begin{bmatrix}
+        \lambda_1 & 1\\
+        0 & \lambda_1
+    \end{bmatrix}x+\begin{bmatrix}
+        0\\
+        b_2
+    \end{bmatrix}u\qquad$由$u\rightarrow x_2 \rightarrow \dot{x_1}\rightarrow x_1 \rightarrow$能控
+    \item $\dot x=\begin{bmatrix}
+        \lambda_1 & 1\\
+        0 & \lambda_1
+    \end{bmatrix}x+\begin{bmatrix}
+        b_1\\
+        0
+    \end{bmatrix}u\qquad$由$u\rightarrow x_1 \rightarrow \dot{x_1}\centernot\rightarrow x_2\rightarrow$不能控
+\end{enumerate}
+
+\section{线性定常连续系统的能观测性判据}
+\section{线性离散系统的能控性与能观测性}
+\section{线性定常系统的线性变换与规范分解}
+\section{最小实现问题}
+\section{动态系统的稳定性}
+
+\chapter{反馈控制系统的设计}
+
+\chapter{状态观测器与状态反馈}
+
+\chapter{最优控制（Optimal Control Methodology）}
+\section{最优控制问题}
+\subsection{最优控制问题的提法}
+\begin{itemize}
+    \item 最优控制是现代控制理论的核心问题之一。
+    \begin{itemize}
+        \item 恒温的自动控制系统、雷达高炮随动系统
+    \end{itemize}
+    \item 最优控制研究的主要问题是：依据各种不同的控制对象和人们期望达到的目的而提出的性能指标来分析、设计在一定意义下的最优控制系统。根据已建立的\textcolor{red}{被控对象的数学模型}，选择一个容许的\textcolor{red}{控制律}，使得被控对象按预定要求运行，并使给定的\textcolor{red}{某一个性能指标达到极小值（或最大值）}。
+\end{itemize}
+
+\begin{example}
+    {登月舱的燃料最优控制\\}
+    运动方程：
+\begin{align*}
+    \dot{h}(t) &= v(t) \\
+    \dot{v}(t) &= \frac{u(t)}{m(t)} - g \\
+    \dot{m}(t) &= -k u(t), \quad k \text{ 为常数}
+\end{align*}
+\begin{itemize}
+    \item $m(t)$——登月舱质量
+    \item $v(t)$——登月舱垂直速度
+    \item $u(t)$——登月舱所在高度
+    \item $g$——月球重力加速度
+    \item $h_0$——登月舱登月时的初始高度
+    \item $v_0$——初始垂直速度
+    \item $m_0$——登月舱初始质量
+    \item $M$——登月舱不含燃料时的质量
+    \item $F$——登月舱所需燃料质量
+    \item $t_f$——登月舱发动机工作的末端时刻
+\end{itemize}
+边界条件：
+\begin{itemize}
+    \item 初始条件：$h(0) = h_0$，$v(0) = v_0$，$m(0) = m_0 = M + F$
+    \item 末端条件：$h(t_f) = 0$，$v(t_f) = 0$
+\end{itemize}
+控制约束：
+\[
+    0 \leq u(t) \leq u_{\max}, \quad u_{\max} \text{——发动机最大推力}
+\]
+性能指标：
+\[
+    J = m(t_f) \text{最大}
+\]
+
+最优控制任务是在满足控制约束条件下，寻求发动机推力的最优变化律 $u^*(t)$，使登月舱由已知初态转移到要求的末态，并使性能指标 $J = m(t_f)$ 最大，从而使登月过程中燃料消耗量最小。
+\end{example}
+
+
+\subsubsection{实现最优控制的必备条件}
+\paragraph{系统数学模型}
+\[
+    \dot{x}(t) = f[x(t), u(t), t], \quad x(t_0) = x_0
+\]
+\begin{itemize}
+    \item $x(t) \in \mathbb{R}^n$——状态变量
+    \item $u(t) \in \mathbb{R}^m$——控制向量，在 $[t_0, t_f]$ 上分段连续
+    \item $f(\cdot) \in \mathbb{R}^n$——连续向量函数，对 $x(t)$ 和 $t$ 连续可微
+\end{itemize}
+
+\paragraph{边界条件与目标集}
+边界条件：初态 $x(t_0)$，末态 $x(t_f)$
+
+对于末端时刻 $t_f$，末端状态 $x(t_f)$ 是固定还是自由可由如下目标集加以概括：
+\[
+    \Psi(x(t_f), t_f) = 0
+\]
+\[
+    \Psi(\cdot) \in \mathbb{R}^r, \quad r \leq n, \quad \Psi \text{ 为连续可微向量函数}
+\]
+
+\paragraph{容许控制}
+控制向量 $u(t)$ 的取值范围称为控制域，以 $U$ 表示。$u(t) \in U$ 且为分段连续的控制向量，称为容许控制。
+
+\paragraph{性能指标}
+\[
+    J = \theta(x(t_f), t_f) + \int_{t_0}^{t_f} L(x(t), u(t), t) \, dt
+\]
+\begin{itemize}
+    \item $\theta(x(t_f), t_f)$——末值项，$\theta(\cdot)$ 为连续可微的标量函数
+    \item $\int_{t_0}^{t_f} L(x(t), u(t), t) \, dt$——过程项，$L(\cdot)$ 为连续可微的标量函数
+\end{itemize}
+性能指标是衡量系统在不同控制向量下工作优良度的标准。
+
+\subsubsection{最优控制的主要方法}
+\begin{itemize}
+    \item 古典变分法——泛函极值
+    \item 最大值原理——古典变分法的推广，由苏联数学家庞特里金在五十年代提出
+    \item 动态规划法——由 R. Bellman 在 1957 年提出
+\end{itemize}
+
+\subsection{几种典型的最优控制问题}
+\subsubsection{最小时间问题}
+将系统的状态由初始状态 $x_0$ 转移到指定的状态 $x_f$ 所用时间最短。即求 $u(t)$ 使在它的作用下 $x(t_f) = x_f$ 并使
+\[
+    J(u) = \int_{t_0}^{t_f} dt = t_f - t_0
+\]
+最小。
+
+\subsubsection{最小能量问题}
+将系统的状态由初始状态 $x_0$ 转移到指定的状态 $x_f$ 所用能量最小。即求 $u(t)$ 使在它的作用下 $x(t_f) = x_f$ 并使
+\[
+    J(u) = \int_{t_0}^{t_f} u^T u \, dt
+\]
+最小。
+
+更一般的最小能量问题，目标函数可改为控制变量 $u_i$ 的加权平方和的积分，即
+\[
+    J(u) = \int_{t_0}^{t_f} u^T R u \, dt
+\]
+
+\subsubsection{最省燃料问题}
+由于飞行体推力有限，省了燃料就可以多载货物或乘客。超音速飞机的燃料消耗正比于推力 $u(t)$ 的绝对值，因此最省燃料问题的目标函数取为
+\[
+    J(u) = \int_{t_0}^{t_f} |u(t)| \, dt
+\]
+
+\subsubsection{状态调节器问题1}
+当系统的状态 $x(t)$ 偏离平衡状态 $x_e = 0$ 时，可用状态变量的平方和的积分衡量误差的积累。状态调节器问题的目标函数可取为
+\[
+    J(u) = \frac{1}{2} \int_{t_0}^{t_f} x^T(t) x(t) \, dt
+\]
+更一般的取为状态变量的加权平方和的积分：
+\[
+    J(u) = \frac{1}{2} \int_{t_0}^{t_f} x^T Q x \, dt
+\]
+
+\subsubsection{状态调节器问题2}
+当特别重视终点的偏差时，目标函数取为：
+\[
+    J(u) = \frac{1}{2} x^T(t_f) F x(t_f) + \frac{1}{2} \int_{t_0}^{t_f} x^T Q x \, dt
+\]
+这时控制 $u(t)$ 要有约束，不然最优解将需要无穷大的能量。去掉对控制能量的约束可考虑目标函数：
+\[
+    J(u) = \frac{1}{2} x^T(t_f) F x(t_f) + \frac{1}{2} \int_{t_0}^{t_f} (x^T Q x + u^T R u) \, dt
+\]
+式中 $F, Q, R$ 是加权矩阵。
+
+\subsubsection{跟踪问题}
+当要求状态轨线 $x(t)$ 跟踪某给定的轨线 $x_d(t)$ 时，目标函数取为
+\[
+    J(u) = \frac{1}{2} [x(t_f) - x_d(t_f)]^T F [x(t_f) - x_d(t_f)] + \frac{1}{2} \int_{t_0}^{t_f} \{ [x(t) - x_d(t)]^T Q [x(t) - x_d(t)] + u^T R u \} \, dt
+\]
+
+\subsubsection{输出跟踪问题}
+当要求系统的输出 $y(t)$ 跟踪某给定的轨线 $y_d(t)$（理想输出）时。
+
+\subsection{最优控制问题的实例}
+\begin{example}{升降机的最速下降问题\\}
+升降机质量为 $m$，质心到地面的距离 $x(t) = x_1$，牵引力为 $u$，升降机系统的状态方程为
+\[
+\begin{cases}
+    \frac{d x_1}{d t} = x_2, & x_1(0) = x_{10} \\
+    \frac{d x_2}{d t} = \frac{1}{m} u - g, & x_2(0) = x_{20}
+\end{cases}
+\]
+假设升降机的最大推力为 $u_{\max}$，则升降机的最速下降问题是：求最优控制力 $u^*(t)$，满足约束条件 $|u| < u_{\max}$，使得 $x_1(t_f) = 0$，$x_2(t_f) = 0$，并使
+\[
+    J(u) = \int_{0}^{t_f} dt = t_f
+\]
+最小。
+\end{example}
+
+\begin{example}{生产库存系统的最优控制\\}
+\[
+    x(k+1) = x(k) + u(k) - S(k)
+\]
+\begin{itemize}
+    \item $x(k)$——产品第 $k$ 月的库存量（期初库存）
+    \item $u(k)$——产品第 $k$ 月的生产量
+    \item $S(k)$——产品第 $k$ 月的销售量
+\end{itemize}
+求最优控制序列 $u(0)$，$u(1)$，$\cdots$，$u(N-1)$ 使目标函数
+\[
+    J(u) = \sum_{k=0}^{N-1} \left[ h (x(k) - x_d)^2 + c (u(k) - u_d)^2 \right]
+\]
+最小，$h > 0$，$c > 0$ 是加权系数。
+\paragraph{$u_d$和$x_d$}
+$u_d$ 是生产库存系统的理想的生产量，$x_d$ 是生产库存系统的理想的库存量。
+\end{example}
+
+\section{解无约束最优控制问题的变分法}
+变分法的起源——最速降线问题
+
+\subsection{泛函与变分}
+变量 $y$ 因 $x$ 的变化按某一确定的规律而变化，称 $y$ 是 $x$ 的函数；宗变量 $x$ 是独立自变量（函数），$y$ 为因变量。
+
+\paragraph{最短弧长问题}
+$y=y(x)$ 是连接 A、B 两点的一条曲线且连续可微，则 A、B 两点的弧长为：
+\[
+S(y(x)) = \int_{x_1}^{x_2} \sqrt{1+\dot{y}^2(x)} \, dx
+\]
+
+\paragraph{泛函的概念}
+每给定一个函数 $y(x)$，$S(y(x))$ 就有一个确定的数与之对应，那么，就称 $S$ 为依赖函数 $y(x)$ 的泛函。通常记为：$J=J(y(x))$
+\begin{itemize}
+    \item 泛函规定了数 $J$ 与函数 $y(x)$ 对应关系
+    \item 泛函可以理解为“\textcolor{red}{函数的函数}”
+    \item 注意：$J(y(x))$ 中的 $y(x)$ 应理解为某一个函数的整体，而不是对应于 $x$ 的函数值 $y(x)$
+\end{itemize}
+
+在最优化问题中，如果取如下形式的性能指标：
+\[
+J = \int_{t_0}^{t_f} L(x(t), \dot{x}(t), t) \, dt
+\]
+则 $J$ 的值取决于 $n$ 维向量函数 $x(t)$，故上式为泛函，常称为 \textcolor{blue}{积分型指标泛函}。
+
+\subsubsection{容许函数类}
+就上述最短弧长问题而言，泛函 $S(y(x))$ 所能考虑的仅仅是那些通过 A、B 两点的连续可微函数。满足上述条件的函数称为泛函 $S(y(x))$ 的 \textcolor{red}{容许函数类}。用空间来表示时，则称 \textcolor{red}{容许函数空间}。
+
+\subsubsection{宗量变分}
+泛函宗量 $y(x)$ 变分 $\delta y(x)$ 是指两函数之差，即
+\[
+\delta y(x) = y(x) - y_0(x)
+\]
+这里 $y(x)$ 和 $y_0(x)$ 是容许函数类中两个不同的函数。$\delta y(x)$ 也是独立自变量 $x$ 的函数。
+
+\subsubsection{线性泛函}
+连续泛函 $J(y(x))$ 如果满足下列两个条件：
+\begin{itemize}
+    \item $J(y_1(x) + y_2(x)) = J(y_1(x)) + J(y_2(x))$
+    \item $J(cy(x)) = c J(y(x))$，其中 $c$ 是任意常数
+\end{itemize}
+
+\subsubsection{泛函的变分及求法}
+如果连续泛函 $J(y(x))$ 的增量可以表示为：
+\[
+\Delta J = J(y(x) + \delta y(x)) - J(y(x)) = \underbrace{L(y(x), \delta y(x))}_{\text{关于 } \delta y(x) \text{ 的线性连续泛函}} + \underbrace{r(y(x), \delta y(x))}_{\text{关于 } \delta y(x) \text{ 的高阶无穷小}}
+\]
+泛函的变分即为泛函 $J(y(x) + \epsilon \delta y(x))$ 对 $\epsilon$ 在 $\epsilon=0$ 时的导数，即：
+\[
+\frac{\partial J[y(x) + \epsilon \delta y(x)]}{\partial \epsilon}\Bigg|_{\epsilon=0} = \lim_{\epsilon \to 0} \frac{\Delta J}{\epsilon} = \lim_{\epsilon \to 0} \frac{L[y(x), \epsilon \delta y(x)] + \overbrace{R[y(x), \epsilon \delta y(x)]}^{\text{关于 } \epsilon \delta y(x) \text{ 的高阶无穷小}}}{\epsilon}
+\]
+\[
+= \lim_{\epsilon \to 0} \left[\frac{\epsilon L(y(x), \delta y(x))}{\epsilon} + \frac{R[y(x), \epsilon \delta y(x)]}{\epsilon \delta y(x)} \delta y(x)\right] = L(y(x), \delta y(x))
+\]
+对某个 $\delta y$，$y + \epsilon \delta y$ 对应一条接近 $y(x)$ 的允许曲线，进而对应一个实数 $J$。因此，对给定 $\delta y$，$J$ 可以看作 $\epsilon$ 的标量函数。
+
+泛函的变分是泛函增量的线性主部，所以泛函的变分也可以称为 \textcolor{red}{泛函的微分}。
+
+\subsubsection{泛函极值的必要条件}
+如果具有变分的泛函 $J(y(x))$ 在 $y = y_0(x)$ 上达到极值，则在 $y_0(x)$ 上有 $\delta J = 0$，即
+\[
+\frac{\partial J(y(x + \epsilon \delta y(x)))}{\partial \epsilon}\Bigg|_{\epsilon=0} = 0
+\]
+
+\subsection{欧拉-拉格朗日方程}
+\subsubsection{问题的提出}
+最简单的一类泛函为：
+\[
+J = \int_{t_0}^{t_f} f(x, \dot{x}, t) \, dt
+\]
+假定 $x(t)$ 关于 $t$ 二次连续可微；$f(x, \dot{x}, t)$ 不仅是 $t, x, \dot{x}$ 的连续函数，而且对 $x, \dot{x}$ 的二阶偏导数存在且连续。
+
+找出一条容许曲线 $x(t)$，使给定函数 $f(x, \dot{x}, t)$ 沿该曲线的积分为极小，这是一个确定容许函数 $x(t)$，使泛函 $J$ 取极小值的问题——拉格朗日问题。
+
+\begin{lemma}{变分预备定理\\}
+设 $\eta$ 在 $[t_0, t_f]$ 上连续，并且 $\eta(t_0) = 0$，$\eta(t_f) = 0$，$g(t)$ 在 $[t_0, t_f]$ 上连续，如果对满足以上条件的一切 $\eta(t)$ 有
+\[
+\int_{t_0}^{t_f} g(t) \eta(t) \, dt = 0
+\]
+则在 $[t_0, t_f]$ 上必有
+\[
+g(t) \equiv 0
+\]
+\end{lemma}
+
+\begin{theorem}
+设有如下泛函极值问题：
+\[
+\min_{x(t)} J(x) = \int_{t_0}^{t_f} f(x, \dot{x}, t) \, dt
+\]
+其中，$f(x, \dot{x}, t)$ 关于其所有变元二次连续可微；$x(t)$ 在 $[t_0, t_f]$ 上有逐段连续的一阶导数，$t_0$及$t_f$给定，已知边界条件$x(t_0) = x_0$，$x(t_f) = x_f$。\\
+则极值轨线$x^*(t)$满足如下欧拉方程$$\frac{\partial f}{\partial x}-\frac{d}{dt}\frac{\partial f}{\partial \dot{x}}=0$$
+以上方程也称为欧拉-拉格朗日方程。
+\end{theorem}
+
+\begin{proof}
+    设$x^*(t)$是满足边界条件$x(t_0)=x_0$，$x(t_f)=x_f$的极值轨线，$x(t)$是$x^*(t)$邻域中的一条容许轨线。$x(t)$与$x^*(t)$之间有下列关系
+    $$
+    x(t) = x^*(t) + \delta x(t),\qquad \dot{x}(t) = \dot{x}^*(t) + \delta \dot{x}(t)
+    $$
+    其中
+    $$\delta \dot x = \frac{d}{dt}(\delta x)$$
+    以及$$x(t_0)=x^*(t_0)\qquad x(t_f)=x^*(t_f)$$
+    即
+    $$\delta x(t_0)=0\qquad \delta x(t_f)=0$$
+    取泛函增量
+    $$
+    \Delta J = J(x^* + \delta x) - J(x^*) = \int_{t_0}^{t_f} f(x^* + \delta x, \dot{x}^* + \delta \dot{x}, t) \, dt
+    $$
+    上式的线性主部，也就是其变分为
+    \begin{align*}
+        \delta J &= \frac{dJ(x+\epsilon\delta x)}{d \epsilon}\Bigg|_{\epsilon=0}\\
+        &=\frac{d}{d\epsilon}\int_{t_0}^{t_f} f(x+\epsilon\delta x, \dot{x}+\epsilon\delta \dot{x}, t) \, dt \Bigg|_{\epsilon=0} \\
+        &=\int_{t_0}^{t_f} [(\frac{\partial f}{\partial x}) \delta x + (\frac{\partial f}{\partial \dot{x}}) \delta \dot{x}] \, dt
+    \end{align*}
+    由泛函极值的必要条件$\delta J=0$，以及对式(6.1)的第二项应用分部积分，得到
+    \begin{align*}
+        \int_{t_0}^{t_f} [(\frac{\partial f}{\partial x}) \delta x + (\frac{\partial f}{\partial \dot{x}}) \delta \dot{x}] \, dt&=\int_{t_0}^{t_f} \frac{\partial f}{\partial x}\delta x \, dt+ \int_{t_0}^{t_f} \frac{\partial f}{\partial \dot{x}}\delta \dot{x} \, dt\\
+        &=\int_{t_0}^{t_f} \frac{\partial f}{\partial x}\delta x \, dt+ \int_{t_0}^{t_f} \frac{\partial f}{\partial \dot{x}} \delta \, dx\\
+        &=\bigg[\frac{\partial f}{\partial \dot x}\delta x\bigg]_{t_0}^{t_f}+\int_{t_0}^{t_f} \bigg[\frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{ \partial \dot{x}})\bigg]\delta x \, dt
+    \end{align*}
+    由于$\delta x(t_0)=0$，$\delta x(t_f)=0$，上式化为
+    \begin{align*}
+        \int_{t_0}^{t_f} \bigg[\frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{ \partial \dot{x}})\bigg]\delta x \, dt=0
+    \end{align*}
+
+    运用引理6-1（变分预备定理），并考虑式(6.3)对任意$\delta x$成立，得到$x^*(t)$满足
+    $$\begin{cases}
+        \frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{ \partial \dot{x}})=0 \\    
+        x(t_0)=x_0\qquad x(t_f)=x_f
+    \end{cases}
+    $$
+    的必要条件。
+\end{proof}
+
+\begin{example}{}
+已给系统$$\dot x = -x+u\qquad x(0)=1$$
+求$u(t)$，使在$t_f$时刻将系统的状态转移到$x(t_f)=0$，并使$$J(u)=\frac{1}{2}\int_{0}^{t_f} (x^2+u^2)dt$$最小。\\
+\paragraph{解}
+为应用变分法求解，由状态方程解出$u=\dot x + x$带入$J(u)$得到$$J(u)=\frac{1}{2}\int_{0}^{t_f} (x^2+u^2)dt=\frac{1}{2}\int_{0}^{t_f} (x^2+(\dot x + x)^2)dt$$化为一个简单的变分问题。对这个问题的欧拉方程为$$x+(\dot x +x)-\frac{d}{dt}(\dot x +x)=0$$
+于是$x$使$J(x)$达极小值的必要条件是
+$$\begin{cases}
+    \ddot{x}-2x=0\\
+    x(0)=1 \qquad x(t_f)=0
+\end{cases}\implies x(t)=Ae^{\sqrt 2 t}+Be^{-\sqrt 2 t}$$
+其中，$A$和$B$可由边界条件确定。将结果带入$u=\dot x + x$，得到最优控制
+$$u(t)=(\sqrt 2 + 1)Ae^{\sqrt 2 t}+(\sqrt 2 - 1)Be^{-\sqrt 2 t}$$
+
+\subsection{自由端点问题和可动边界问题}
+\paragraph{自由端点问题}
+求$x(t)$使满足$x(t_0)=x_0$，并使泛函$J(x)=\int_{t_0}^{t_f}f(x,\dot x,t)\,dt$最小
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.5]
+        % 绘制坐标轴
+        \draw[->] (-0.2,0) -- (3,0) node[right] {$t$}; % x轴
+        \draw[->] (0,-0.2) -- (0,2) node[above] {$x(t)$}; % y轴
+        
+        % 绘制网格线（可选）
+        % \foreach \x in {-1,1}
+        %     \draw (\x,-2) -- (\x,2);
+        % \foreach \y in {-1,1}
+        %     \draw (-2,\y) -- (2,\y);
+        
+        % 绘制曲线
+        \draw[thick, blue] plot [smooth, tension=1] coordinates {(0.5,0.7) (1,0.9) (2.7,1)};
+        \draw[thick, red] plot [smooth, tension=1] coordinates {(0.5,0.7) (1.3,1) (2.7,1.5)};
+        \draw[thick, green] plot [smooth, tension=1] coordinates {(0.5,0.7) (1,1) (2.7,2)};
+
+        % 定义一个点
+        \coordinate (P) at (0.5,0.7);
+        \coordinate (Q) at (2.7,2.5);
+        
+        % 标记端点
+        \fill[black] (0.5,0.7) circle (1pt);
+        % \fill[black] (1.5,1.5) circle (2pt);
+        
+        
+        % 添加标签
+        % \node at (0.5,0.7) [left] {$A$};
+        % \node at (1.5,1.5) [right] {$B$};
+
+        
+        % 绘制点
+        % \fill[black] (P) circle (2pt);
+        
+        % 绘制投影线
+        \draw[dashed, gray] (P) -- (P |- 0,0) node[below] {$t_0$}; % 投影到x轴
+        \draw[dashed, gray] (P) -- (P -| 0,0) node[left] {$x_0$}; % 投影到y轴
+        \draw[dashed, gray] (Q) -- (Q |- 0,0) node[below] {$t_f$}; % 投影到x轴
+        
+
+    \end{tikzpicture}
+    \label{fig:functional}
+\end{figure}
+
+边界条件：右端点$x(t_f)$的值是自由的\\
+因此这种最优问题被称为\textcolor{red}{可变（自由）端点问题}。
+
+\begin{proof}
+    假设$x(t)$是自由端点问题的解，那么$x(t_f)=x_f$也就是已知的。$x(t)$是$x(t_f)$的值自由时变分问题的解$\longrightarrow$$x(t)$是$x(t_0)=x_0,x(t_f)=x_f$的固定端点问题的解$\longrightarrow$自由端点问题仍然应该满足欧拉方程和初始条件$x(t_0)=x_0$\\于是由式(6-2)得到$\frac{\partial f}{\partial \dot x}\delta x\bigg|_{t_f}$，由$\delta x$的任意性$\frac{\partial f}{\partial \dot x}\delta x\bigg|_{t_f}=0$，得到了关于自由端点的必要条件：
+    $$\begin{cases}
+    \frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})=0 \\
+    x(t_0)=x_0\qquad \frac{\partial f}{\partial \dot x}\bigg|_{t_f}=0
+    \end{cases}$$
+\end{proof}
+
+\begin{example}{}
+已给系统$\dot x = ax+u\qquad x(0)=x_0$，求$u(t)$使$J(u)=\frac{1}{2}\int_{t_0}^{t_f}(x^2+r^2u^2)\,dt$最小。这里$t_f$是给定的。
+\paragraph{解}
+为应用变分法求解，由状态方程解出$u=\dot x + ax$带入$J(u)$得到
+$$J(u)=\frac{1}{2}\int_{t_0}^{t_f}(x^2+r^2u^2)\,dt=\frac{1}{2}\int_{t_0}^{t_f}(x^2+r^2(\dot x -ax)^2)\,dt$$
+$$x(0)=x_0\text{给定，}x(t_f)\text{自由，由自由端点必要条件得到}x(t)\text{满足条件：}$$
+$$\begin{cases}
+        \ddot x=\frac{1}{r^2}(1+a^2r^2)x\\
+        x(0)=x_0\qquad [\dot x -ax]_{t_f}=0
+\end{cases}$$
+\end{example}
+
+\paragraph{有可动边界问题}
+在自由端点问题中$t_f$也不是固定的变分问题。例如：利用地空导弹截击无人侦察机。\\
+\textbf{问题的描述：}\\
+求$x(t)$使$x(t_0)=x_0$，并使泛函$$J(x)=\int_{t_0}^{t_f}f(x,\dot x,t)\,dt$$取极小值。\\
+\textbf{可动边界问题的解法：}\\
+设$t_f$和$x(t)$是该问题的解，$x(t_f)=x_f \longrightarrow$\\
+$x(t)$是以$t_f$为最终时刻，$x_f$为边值的两端固定的变分问题的解$\longrightarrow$\\
+可动边界问题的解仍满足欧拉方程和$x(0)=x_0$\\
+考虑$\epsilon$的函数
+\begin{align*}
+    \Phi(\epsilon)&=\int_{t_0}^{t_f+\epsilon \delta t_f}f(x+\epsilon\delta x, \dot x+\epsilon\delta \dot x, t)\,dt\\
+    &=\int_{t_0}^{t_f}f(x+\epsilon\delta x, \dot x+\epsilon\delta \dot x, t)\,dt+\underbrace{\int_{t_f}^{t_f+\epsilon \delta t_f}f(x+\epsilon\delta x, \dot x+\epsilon\delta \dot x, t)\,dt}_{\approx f(x,\dot x ,t)|_{t_f} \epsilon \delta t_f}
+\end{align*}
+$\Phi(\epsilon)$是关于$\epsilon$的函数，描述了在$t_f$时刻的微小变动对泛函的影响。\\
+当$\epsilon=0$时，$\Phi(\epsilon)=J(x)|_{t_f}$，即$J(x)$在$t_f$时刻的取值。\\
+由于$t_f$和$x(t)$是可动边界问题的解$\Phi(\epsilon)$应在$\epsilon=0$点导数为0，即
+\begin{align*}
+    \frac{d\Phi}{d\epsilon}\Bigg|_{\epsilon=0}&=\frac{d}{d\epsilon}\int_{t_0}^{t_f+\epsilon \delta t_f}f(x+\epsilon\delta x, \dot x+\epsilon\delta \dot x, t)\,dt\bigg|_{\epsilon=0}\\
+    &=\int_{t_0}^{t_f}[\frac{\partial f}{\partial x}\delta x+\frac{\partial f}{\partial \dot{x}}\delta \dot{x}]\,dt+\underbrace{f(x,\dot x,t)\bigg|_{t_f} \delta t_f}_{\frac{d}{dt}(f(x,\dot x,t)\big|_{t_f}\epsilon \delta t_f)}\\
+    &=\bigg[\frac{\partial f}{\partial \dot x}\delta x\bigg]_{t_0}^{t_f}+\int_{t_0}^{t_f} \bigg[\frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{ \partial \dot{x}})\bigg]\delta x \, dt+f(x,\dot x,t)\bigg|_{t_f} \delta t_f\\
+    &=0
+\end{align*}
+由$\delta x(t_0)=0$及解满足欧拉方程，上式化为：
+$$\frac{\partial f}{\partial \dot x}\Bigg|_{t_f}\delta x(t_f)+f(x,\dot x, t)\Bigg|_{t_f}\delta t_f=0$$
+存在两种情况：
+\begin{enumerate}
+    \item 如果$\delta x(t_f)$与$\delta t_f$是相互独立的，则上式化为$$\frac{\partial f}{\partial \dot x}\bigg|_{t_f}=0\qquad f(x,\dot x,t)\bigg|_{t_f}=0$$此时可动边界的必要条件：$$\begin{cases}
+            \frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})=0 \qquad x(t_0)=x_0\\ \frac{\partial f}{\partial \dot x} = 0 \qquad f(x,\dot x,t)\bigg|_{t_f}=0
+    \end{cases}$$
+    \item 如果终端必须落到曲线$x(t_f)=\phi(t_f)$上，则终端时刻$t_f+\epsilon\delta t_f$取决于$x+\epsilon\delta x$到达靶线的时刻，两者不是相互独立的。此时，可动边界问题的必要条件：$$\begin{cases}
+            \frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})=0 \\
+            x(t_0)=x_0\qquad f(x,\dot x,t)+(\dot \phi (t)-\dot x)\frac{\partial f}{\partial \dot x}=0
+    \end{cases}$$
+\end{enumerate} 
+
+\begin{example}{}
+已给直线$l:x=2-t$和$x(0)=1$，求$x(t)$使得$x(t_f)$落到$l$上，并使泛函$J(x)=\int_{t_0}^{t_f}\sqrt{1+\dot{x}^2}\,dt$最小。即求过点$A$的曲线$x(t)$使与$l$相截的线段$AB$的弧长最短。
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.5]
+        % 绘制坐标轴
+        \draw[->] (-0.2,0) -- (3,0) node[right] {$t$}; % x轴
+        \draw[->] (0,-0.2) -- (0,2) node[above] {$x(t)$}; % y轴
+        
+        % 定义点
+        \coordinate (A) at (0,1);
+        \coordinate (O) at (0,0);
+        \node at (A) [left] {$A(0,1)$};
+        \node at (O) [below left] {$O$};
+        % 绘制曲线
+        \draw[thick, black] plot (0,1) -- (0.707, 1.707);
+        \draw[thick, red] plot (0,2) -- (2,0);
+
+        
+        % 标记端点
+        % \fill[black] (0.5,0.7) circle (1pt);
+        % \fill[black] (1.5,1.5) circle (2pt);
+        
+
+    \end{tikzpicture}
+\end{figure}
+\paragraph{解}
+关于这个问题的欧拉方程为$\frac{d}{dt}\frac{\dot x}{\sqrt{1+\dot{x}^2}}$\\
+或$\frac{\dot x}{\sqrt{1+\dot{x}^2}}=c\text{(常数)}\qquad \dot x^2=c^2(1+\dot{x}^2)\rightarrow x=at+b$\\
+由条件$x(0)=1$，解得$b=1$，再由$\underbrace{\bigg[\sqrt{1+\dot{x}^2}+(-1-x)\frac{\dot x}{\sqrt{1+\dot{x}^2}}\bigg]_{t_f}=0}_{\text{横截条件}}$，解得$\dot x(t_f)=1 \Rightarrow a=1 \Rightarrow x=t+1$\\
+\end{example}
+
+\subsubsection{推广到一般泛函}
+考虑一般泛函：$$J(x)=\overbrace{\theta(x(t_f),t_f)}^{\text{表示对终端时刻的特殊要求}}+\int_{t_0}^{t_f}f(x(t),\dot x(t),t)\,dt$$的极值问题，假设$x(t_0)=x_0$和$t_f$已给，$x(t_f)$自由
+\paragraph{边界条件的推导：}
+设$x(t)$使$J(x)$达极小值，考虑$$\Phi(\epsilon)=\theta(x(t_f)+\epsilon\delta x(t_f),t_f)+\int_{t_0}^{t_f}f(x+\epsilon\delta,\dot x+\epsilon\delta \dot x,t)\,dt$$
+一阶必要条件为：
+$$\frac{d\Phi}{d\epsilon}\Bigg|_{\epsilon=0}=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}\cdot \delta x(t_f)+\Bigg[\frac{\partial f}{\partial \dot x}\delta x\Bigg]_{t_0}^{t_f}+\int_{t_0}^{t_f}\Bigg[\frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})\Bigg]\delta x\,dt=0$$
+由于$x(t_0)=x_0$已给，于是$\delta x(t_0)=0$，上式化为$$\int_{t_0}^{t_f}\Bigg[\frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})\Bigg]\delta x\,dt+\Bigg[\frac{\partial f}{\partial \dot x}\Big|_{t_f}+\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}\Bigg]\delta x(t_f)=0$$  
+最优$x(t)$取定后，$x(t_f)$也取定了，泛函$\int_{t_0}^{t_f}f(x(t),\dot x(t),t)$作为边界固定的问题，也应在$x(t)$上取极小值，因此$x(t)$仍满足欧拉方程。综上，$x(t)$应满足的必要条件是：$$\begin{cases}
+    \frac{\partial f}{\partial x}-\frac{d}{dt}(\frac{\partial f}{\partial \dot{x}})=0 \\
+    x(t_0)=x_0\qquad \frac{\partial f}{\partial \dot x}\bigg|_{t_f}=-\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}
+\end{cases}$$
+\paragraph{自由端点问题}
+如果$t_f$也是自由的，则一般泛函最优问题化为求$t_f$和$x(t)$使$$J(x(t),t_f)=\theta(x(t_f),t_f)+\int_{t_0}^{t_f}f(x(t),\dot x(t),t)\,dt$$达极大或极小值。
+\paragraph{必要条件的推导}
+设$t_f$和$x(t)$已求出，使$J(x(t),t_f)$达极大或极小值，则函数$$\Phi(\epsilon)=\theta(x(t_f+\epsilon\delta t_f)+\epsilon\delta x(t_f+\epsilon\delta t_f), t_f+\epsilon\delta t_f)+\int_{t_0}^{t_f+\epsilon \delta t_f}f(x+\epsilon\delta x,\dot x+\epsilon\delta \dot x,t)\,dt$$在$\epsilon=0$处达极大或极小值。
+令$\frac{d\Phi(\epsilon)}{d\epsilon}=0$，可得：\\
+当$\delta x(t_f)$与$\delta t_f$互相独立时，必要条件为：
+$$\begin{cases}
+    \frac{\partial f}{\partial x}-\frac{d}{dt}\frac{\partial f}{\partial \dot{x}}=0 \qquad x(t_0)=x_0 \\
+    \frac{\partial f}{\partial \dot x}=-\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)} \\
+    \bigg[f(x,\dot x, t)-\dot x\frac{\partial f}{\partial \dot x}+\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}\bigg]_{t_f}=0
+\end{cases}$$
+
+\subsection{推广到多变量的情况}
+当变量个数为任意个时，形式完全一样，只不过原来的变量成为了一个向量，而泛函的形式也相应变化。
+
+\subsection{无约束最优控制问题的解}
+% \paragraph{无约束最优控制问题}
+\noindent % 确保没有缩进
+\begin{minipage}[c]{0.48\textwidth} % 左侧连续系统
+    \paragraph{连续系统}
+    已给系统的状态方程$$\dot{x} = f(x, u, t) \qquad x(t_0) = x_0$$
+    和目标函数$$J(u) = \theta(x(t_f), t_f) + \int_{t_0}^{t_f} L(x, u, t) \, dt$$
+    求$u(t)$使$J(u)$最小（或最大）。
+    $t_f$给定，$x(t_f)$自由。
+    \end{minipage}
+    \hspace{0.5cm}
+    \begin{minipage}[c]{0.48\textwidth} % 右侧离散系统
+    \paragraph{离散系统}
+    设离散时间系统的状态方程为：$$x(k+1)=f(x(k),u(k),k)\qquad x(0)=x_0$$
+    $$k-0,1,\cdots,N-1$$
+    目标函数为$$J=\theta(x(N),N)+\sum_{k=0}^{N-1}L(x(k),u(k),k)$$
+    求控制$u(k)\in U$使$J$最小（或最大）。
+\end{minipage}
+\paragraph{必要条件的推导}
+$f(x,u,t)-\dot{x}=0$状态方程作为约束条件，目标函数$J$化为
+\begin{align*}
+    \bar J(x,u,\lambda)&=\theta(x(t_f),t_f)+\int_{t_o}^{t_f}[L(x,u,t)+\lambda^T(f(x,u,t)-\dot{x})]\,dt\\&=\theta(x(t_f),t_f)+\int_{t_0}^{t_f}\bar H(x,\lambda, u, t)\,dt
+\end{align*}
+如果$f(x,u,t)、L(x,u,t)$关于其所有变元二次连续可微，$x、u、\lambda$的一阶导数逐段连续，利用之前的结论，可得：
+$$\begin{cases}
+    \frac{\partial \bar H}{\partial x}-\frac{d}{dt}\frac{\partial \bar H}{\partial \dot{x}}=0 \\
+    \frac{\partial \bar H}{\partial u}-\frac{d}{dt}\frac{\partial \bar H}{\partial \dot{u}}=0 \\
+    \frac{\partial \bar H}{\partial \lambda}-\frac{d}{dt}\frac{\partial \bar H}{\partial \dot{\lambda}}=0 \\
+\end{cases}\longrightarrow\quad\begin{cases}
+    \dot \lambda=-\frac{\partial H}{\partial x} \\
+    \frac{\partial \bar H}{\partial u}=0 \\
+    \dot x =f(x,u,t)=\frac{\partial H}{\partial \lambda}
+\end{cases}$$
+$$H(x,\lambda,u,t)=L(x,u,t)+\lambda^Tf(x,u,t)$$——哈密顿(Hamilton)函数 \\
+由必要条件$x(t_0)=x_0,\frac{\partial L}{\partial \dot x}\bigg|_{t_f}=-\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}$，边界条件为：$$x(t_0)=x_0\qquad \lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}???$$
+由于$J(x,u,t)$中$u,\lambda$在两个端点都是自由的，以下四个边界条件成立：
+$$\frac{\partial \bar H}{\partial \dot u}\bigg|_{t_0}=0\qquad \frac{\partial \bar H}{\partial \dot u}\bigg|_{t_f}=0\qquad \frac{\partial \bar H}{\partial \dot \lambda}\bigg|_{t_0}=0\qquad \frac{\partial \bar H}{\partial \dot \lambda}\bigg|_{t_f}=0$$
+由于$\bar H$不依赖于$\dot u,\dot \lambda$，这些条件显然成立。\\
+综上所述，无约束最优控制的必要条件为：\\
+存在$\lambda(t)$，它与$x(t)$一起满足正则方程组及边界条件$$\begin{cases}
+    \dot x =f(x,u,t)=\frac{\partial H}{\partial \lambda} \qquad x(t_0)=x_0 \\
+    \underbrace{\dot \lambda=-\frac{\partial H}{\partial x}}_{\text{协状态方程}} \qquad \underbrace{\lambda(t_f)}_{\lambda(t)\text{协状态变量}}=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)} \\
+\end{cases}$$
+$u$由$\frac{\partial H}{\partial u}=0$确定。\\
+\begin{enumerate}
+    \item 如果$x(t_f)$是给定的，则用边界条件$x(t_f)=x_f$替代$\lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}$
+    \item 如果$t_f$是自由的，则根据$[L(x,u,t)-(\dot x)^T\frac{\partial L}{\partial \dot x}+\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}]_{t_f}=0$，可得另一边界条件$$H(x(t_f),\lambda(t_f),u(t_f),t_f)+\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}=0$$
+\end{enumerate}
+\paragraph{求最优控制的计算步骤}
+\begin{enumerate}
+    \item 构造哈密顿函数$$H(x,\lambda,u,t)=L(x,u,t)+\lambda^Tf(x,u,t)$$根据$\frac{\partial H}{\partial u}=0\longrightarrow u^*=u(x,\lambda)$
+    \item 以$u^*=u(x,\lambda)$带入正则方程，消去$u$，解两点边值问题：$$\begin{cases}
+    \dot x =f(x,u(x,\lambda),t)\qquad x(t_0)=x_0\\
+    \dot \lambda=-\frac{\partial H}{\partial x}\qquad \lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}  
+    \end{cases}\longrightarrow x=x^*(t),\lambda=\lambda^*(t)$$
+    \item 以$x=x^*(t),\lambda=\lambda^*(t)$带入$u^*$ 得到$$u*=u(x^*(t),\lambda^*(t))$$即为所求的最优控制\\注意：对两端固定的问题关于$\lambda(t_f)$的边界条件应换为$x(t_f)=x_f$
+\end{enumerate}
+
+\paragraph{关于允许控制$u$的条件}
+在上面的推导中，$u(t)$应满足$x(t)$的假设条件——一阶导数逐段连续，但控制向量$u(t)$在很多情况下其分量仅是一个逐段连续函数。对逐段连续函数也得到与之前相同的必要条件。
+证明略
+\paragraph{其他情况下的必要条件}
+\begin{enumerate}
+    \item 当要求$x(t)$满足约束
+    $$\begin{cases}N_1(x(t_f),t_f)=0\\\vdots\\N_r(x(t_f),t_f)=0\end{cases}$$
+    \begin{enumerate}
+        \item 如果$t_f$是给定的，则正则方程的边界条件为：$$\begin{cases}
+            x(t_0)=x_0\\\lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}+\frac{\partial N^T(x(t_f),t_f)}{\partial x(t_f)}\cdot v\\N(x(t_f),t_f)=0
+        \end{cases}$$其中$v$与$u$一样，是一个拉格朗日乘子，是一个$r$维实向量。\\
+        $$\frac{\partial N}{\partial x}=\begin{bmatrix}
+            \frac{\partial N_1}{\partial x_1}&\cdots&\frac{\partial N_1}{\partial x_n}\\
+            \vdots&\ddots&\vdots\\
+            \frac{\partial N_r}{\partial x_1}&\cdots&\frac{\partial N_r}{\partial x_n}
+        \end{bmatrix}$$
+        \item 如果$t_f$也是自由的，这时多了一个未知量，必要条件再增加一个方程$$H(x(t_f),\lambda(t_f),u(t_f),t_f)+\frac{\partial N^T(x(t_f),t_f)}{\partial t_f}\cdot v+\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}=0$$
+    \end{enumerate}
+    \item 当哈密顿函数不显含$t$时，沿最优轨线\begin{align*}\dot H&=(\frac{\partial H}{\partial x})^T \dot{x}+(\frac{\partial H}{\partial \lambda})^T \dot{\lambda}+(\frac{\partial H}{\partial u})^T \dot{u}\\
+    &=-\dot\lambda^T\dot{x}+\dot{x}^T\dot{\lambda}+0\dot{u}\\
+    &=0
+    \end{align*}
+    即$$H(x^*(t),\lambda^*(t),u^*(t))=\text{常数}$$
+
+    \item 当$t_f$自由时，如果$H$不依赖于$t$，并且$\theta$和$N$也都不依赖于$t_f$，则由边界条件进一步得到$$H(x(t_f),\lambda(t_f),u(t_f))=0$$
+    即沿最优轨线$$H(x^*(t),\lambda^*(t),u^*(t))=0$$
+\end{enumerate}
+\section{最大值原理}
+\paragraph{经典变分法解最优控制问题的局限性}
+\begin{itemize}
+    \item 变分法要求控制变量$u$无约束（或者属于某个开集）
+    \item 变分法要求$f(x,u,t)$和$L(x,u,t)$关于所有自变量二次连续可微，要求哈密顿函数$H$关于控制变量的偏导数存在
+    \item 实际工程问题中，控制变量$u$往往是受限的，如电机控制、PID控制等。
+    \item 像最省燃料这一类问题，它的目标函数中出现了$|u|$，从而使$L(x,u,t)$关于$u$不可微，哈密顿函数$H$关于$u$的偏导数不存在
+\end{itemize}
+
+\paragraph{最大值原理}
+它是变分法的推广，可以克服上述局限性。\\
+设系统的状态方程为$\dot{x}=f(x,u,t)\qquad x(t_0)=x_0$，控制向量$u$属于$R^m$中的某个有界闭集
+$U$，最优控制问题是求$u\in U$使得
+目标函数$J(u)=\theta(x(t_f),t_f)+\int_{t_0}^{t_f}L(x,u,t)\,dt$最小。
+假设$f(x,u,t)$的分量为$f_i(x,u,t)$，并假设$$f_i ,\quad \frac{\partial f_i}{\partial t}
+,\quad \frac{\partial f_i}{\partial x_j},\quad L ,\quad \frac{\partial L}{\partial t} ,\quad \frac{\partial L}{\partial x_i},\quad
+\theta ,\quad \frac{\partial \theta}{\partial t} ,\quad \frac{\partial \theta}{\partial x_j}$$
+都是其自变量的连续函数。
+$u^*(t)$使$J(u)$达最小值的必要条件是：
+\begin{enumerate}
+    \item 存在协状态变量向量$\lambda^*(t)$，它与$x^*(t)、u^*(t)$一起满足正则方程组：
+    $$\begin{cases}
+        \dot x^*(t) =f(x,u,t)\\
+        \dot \lambda=-\frac{\partial H}{\partial x}\\
+    \end{cases}$$
+    \item 哈密顿函数作为$u$的函数在$u=u^*(t)$达极小值，即$$H(x^*,\lambda^*,u^*,t)=\min_{u\in U}H(x^*,\lambda^*,u,t)$$
+    \item 正则方程的边界条件：
+    \begin{enumerate}
+        \item 若$x(t_f)=x_f$是给定的：$$x(t_0)=x_0\qquad x(t_f)=x_f$$
+        \item 如果$t_f$给定，$x(t_f)$自由：$$x(t_0)=x_0\qquad \lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}$$ 
+        \item 如果$t_f$也是自由的，还要加一个条件以确定$t_f$：$$H(x(t_f),\lambda(t_f),u(t_f),t_f)+\frac{\theta(x(t_f),t_f)}{\partial t_f}=0$$
+        即在最优轨线的末端$H^*(t_f^*)=-\frac{\partial \theta}{\partial t_f}$
+        \item 如果要求$x(t_f)$落在流型$$S:\begin{cases}
+            N_1(x(t_f),t_f) = 0\\
+            N_2(x(t_f),t_f) = 0\\
+            \qquad\vdots\\
+            N_r(x(t_f),t_f) = 0
+        \end{cases}$$边界条件为：
+        $$\begin{cases}
+                x(t_0)=x_0\\
+                \lambda(t_f)=\frac{\partial \theta(x(t_f),t_f)}{\partial x(t_f)}+\frac{\partial N^T(x(t_f),t_f)}{\partial x(t_f)}\cdot v\\
+                \boldsymbol{N}(x(t_f),t_f)=0 \qquad v=[v_1,\cdots,v_r]^T
+        \end{cases}$$
+        如果$t_f$也是自由的，再增加条件：$$H(x(t_f),\lambda(t_f),u(t_f),t_f)+\frac{\partial N^T(x(t_f),t_f)}{\partial t_f}\cdot v+\frac{\partial \theta(x(t_f),t_f)}{\partial t_f}=0$$
+    \end{enumerate}
+\end{enumerate}
+在最优轨线$x^*(t)$上，哈密顿函数具有如下性质：$$H(x^*(t),\lambda^*(t),u^*(t),t)=H(x^*(t),\lambda^*(t),u^*(t),t_0)-\int_{t}^{t_f}\frac{\partial H}{\partial t}\,dt$$
+
+\subsection{最大值原理的应用举例}
+\subsection{最大值原理的其他形式}
+\subsubsection{最大值原理的第二种叙述：}
+\begin{itemize}
+    \item 求$u^*(t)$使目标函数$J(u)=\int_{t_0}^{t_f}L(x,u,t)\,dt$达到最大。
+    \item $u^*(t)$使$J_1(u)=\int_{t_0}^{t_f}L_1(x,u,t)\,dt$达到最大的必要条件是否存在
+    \item 协状态变量$\lambda_1^*$与$x^*$一起满足正则方程$$
+    \begin{cases}
+        \dot x =\frac{\partial H_1}{\partial \lambda_1}\\
+        \dot \lambda_1=-\frac{\partial H_1}{\partial x}
+    \end{cases}\longleftarrow\quad
+    \begin{cases}
+        \dot x =\frac{\partial H}{\partial \lambda}\\
+        \dot \lambda=-\frac{\partial H}{\partial x}
+    \end{cases}$$
+    并且最优控制$u$使$H_1(x,\lambda_1,u,t)=L_1(x,u,t)+\lambda^T_1f(x,u,t)$达\textcolor{red}{最大值}
+\end{itemize}
+
+\begin{summary}[title=最优控制条件]
+    待补充
+\end{summary}
+
+\section{最小时间控制}
+如果把系统由初始状态转移到目标集的时间作为性能指标，则使转移时间最短的控制称为\textcolor{red}{时间最优控制}\\
+
+一般来说，求非线性系统和任意目标集的时间最优控制的解析解十分困难，这里仅考虑\textcolor{red}{线性定常系统}且\textcolor{blue}{目标集为状态空间原点}，
+即末端状态固定时的时间最优控制问题。
+\subsection{最小时间控制问题}
+设线性定常系统$\dot{x}(t)=Ax(t)+Bu(t)$是完全能控的，$x(t)\in\mathbb{R}^n$，$u(t)\in\mathbb{R}^m$，$A,B$为适当
+的常阵。求满足下列不等式约束的容许控制：
+$$|u_j(t)|\leq 1;\quad j=1,2,\cdots,m$$使系统从已知初态$x(0)=x_0$转移到$x(t_f)=x_f$，并使性能指标
+$$J=\int_{0}^{t_f}dt$$极小，其中$t_f$自由。
+\begin{key}
+    只有系统“正常”（平凡、非奇异）时，上述问题才能应用最大值原理求得最优解。
+\end{key}
+\subsection{正常情况与奇异情况}
+构造哈密顿函数$$H(x,u,\lambda)=1+\lambda^TAx+\lambda^TBu$$
+根据最大值条件$H^*=\min_{u\in U}H$，设$B=\begin{bmatrix}
+    b_1&b_2&\cdots&b_m
+\end{bmatrix}\qquad g_j(t)=\lambda^T(t)b_j$其中$b_j\in\mathbb{R}^n,j=1,2,\cdots,m$则有
+$$u^*_j(t)=-sgn\{g_j(t)\}=\begin{cases}
+    +1,g_j(t)<0\\
+    -1,g_j(t)>0\\
+    \text{不定},g_j(t)=0
+\end{cases}$$
+\begin{enumerate}
+    \item 若$g_j(t)\neq 0, \forall t\in [0,t_f]$，则可用最大值原理确定$u*_j(t)$，
+    这种情况称为正常（平凡）情况，相应的系统称为正常系统。
+    \item 若$g_j(t)=0, \forall t\in [t_1,t_2]\subset[0,t_f]$，则因$u^*_j(t)$不定，
+    无法应用最大值原理确定，只能取满足约束条件$|u_j(t)|\leq 1$的任意值。这种情况称为奇异
+    （非平凡）情况，相应的系统称为奇异系统。
+\end{enumerate}
+\subsection{奇异性的充分条件}
+\begin{theorem}
+    对于问题$\dot x=Ax+Bu, x(0)=x_0$，设矩阵$G_j=\begin{bmatrix}
+        b_j&Ab_j&\cdots&A^{n-1}b_j
+    \end{bmatrix},j=1,2,\cdots,m$，其中$b_j\in R^n$为矩阵$B$的列向量。
+    $G_j$为$n\times n$矩阵。\\
+    当且仅当$m$个$G_j$中至少有一个是奇异矩阵时，最小时间控制问题是奇异的。\\
+    即要求每个$(A,b_j)$都是能控对，也就是说系统对每个控制分量$u_j$都是完全能控的。
+\end{theorem}
+$$\text{系统能控}\xrightarrow{\text{前提}}\text{系统正常}$$
+$$\text{系统正常}\xrightarrow[j=1]{\text{单输入系统}}\text{系统能控}$$
+\subsection{Bang-Bang控制原理}
+对于定常线性系统，若系统正常，则可使用最大值原理求解时间最优控制问题，其最优控制在容许控制域内，
+在两个边界值来回切换，形成Bang-Bang控制特色。\\
+
+其结果可归纳为如下定理：
+\begin{theorem}
+    对于最小时间控制问题，若系统$\dot{x(t)}=Ax(t)+Bu(t)$正常，则最优解的必要条件为
+    \begin{align*}
+        \text{正则方程}\\
+        \dot{x}(t) &= \frac{\partial H}{\partial \lambda} =A x(t) + Bu(t)\\
+        \dot{\lambda}(t) &= -\frac{\partial H}{\partial x} = -A^T u(t)\\
+    \end{align*}
+    其中哈密顿函数$H(x,u,\lambda)=1+\lambda^T[Ax(t)+Bu(t)]$
+    \begin{align*}
+        \text{边界条件}\\
+        x(0) &= x_0,\qquad x(t_f)=0
+    \end{align*}
+    \begin{align*}
+        \text{极小值条件}\\
+        u^*_j(t)&=-sgn\{b_J^T\lambda\}=\begin{cases}
+            +1,b_J^T\lambda(t)<0\\
+            -1,b_J^T\lambda(t)>0\\
+        \end{cases}(j=1,2,\cdots,m)
+    \end{align*}
+    其中，$b_j\in R^n,B=\begin{bmatrix}
+        b_1&b_2&\cdots&b_m
+    \end{bmatrix}$
+    \begin{align*}
+        \text{在最优轨线末端}\\
+        H^*(t_f^*) &= 0
+    \end{align*}
+\end{theorem}
+\section{应用举例}
+\subsection{火箭控制问题}
+\subsection{水库的最优管理问题}
+
+\chapter{线性二次型问题}
+\section{线性二次型问题}
+\subsection{线性二次型问题}
+状态方程是线性的：$$\dot{x}=Ax+Bu\qquad x(t_0)=x_0$$
+目标函数是状态变量和控制变量的二次型，其一般形式为：$$J(u)=
+\frac{1}{2}x^T(t_f)Fx(t_f)+\frac{1}{2}\int_{t_0}^{t_f}[x^T(t)Q(t)x(t)+2x^T(t)S(t)u(t)+u^T(t)R(t)u(t)]\,dt$$
+\subsubsection{线性二次型问题的重要性}
+\begin{enumerate}
+    \item 很大一类最优控制问题是线性二次型问题。在自动控制和其它很多领域的应用中有非常重要的地位。
+    \item 线性二次型问题在理论上比较完善，因为得到的最优控制是状态变量的反馈，应用也比较方便，并且得到的闭环系统具有优良的品质。
+    \item 非线性最优控制问题的在线执行时也需要解一个线性二次型问题。
+    \item 线性二次型问题是现代控制理论及其应用中最富成果的一部分
+\end{enumerate}
+\subsubsection{调节器问题和跟踪问题}
+\paragraph{调节器问题}
+线性调节器问题是最常见的一类线性二次型问题。它的状态方程是$$\dot{x}=A(t)x+B(t)u$$
+控制的目的是使状态$x(t)$尽量接近于平衡状态$x=0$，而所用的控制能量又不太大。\\
+控制能量一般描述为控制变量的二次型，因此目标函数选为$$J(u)=\frac{1}{2}
+\int_{t_0}^{t_f}[x^TQ(t)x+u^TR(t)u]\,dt$$调节器问题是求$u(t)$使$J(u)$最小。
+
+\paragraph{跟踪问题}
+该问题是使控制系统的输出跟踪要求的输出函数。
+\paragraph{对性能指标的理解}
+\begin{enumerate}
+    \item 实际意义——不消耗过大能量的情况下，使系统较快恢复到平衡状态。
+    \item 由于性能指标中采用$x$的二次型函数，所以性能指标主要反映响应过程初始阶段较大偏差的性质，而
+    对行将结束时较小偏差的性质方言不够。
+    \item 加权阵取为时变，能够提高小状态偏差的加权系数，因此$Q(t)$的选择十分灵活，但实际中往往取对称甚至是对角阵。
+    \item 通过调整$Q(t),R(t)$，调整对状态变量（接近平衡状态）与控制变量（不太大）的要求。
+\end{enumerate}
+\section{线性二次型问题的解（有限时间的状态调节器问题）}
+系统的状态方程为$$\dot{x}(t)=A(t)x+B(t)u\qquad x(t_0)=x_0$$
+目标函数取为$$J(u)=\frac{1}{2}x^T(t_f)Fx(t_f)+\frac{1}{2}\int_{t_0}^{t_f}[x^T(t)Q(t)x(t)+u^T(t)R(t)u(t)]\,dt$$
+线性二次型问题是求$u$使$j(u)$最小。$F,Q$为对称半正定矩阵，$R$为正定矩阵。
+\subsection{线性二次型问题的解}
+线性二次型问题可用变分法或最大值原理求解。
+哈密顿函数：$$H(x,\lambda,u,t)=\frac{1}{2}[x^TQ(t)x+u^TR(t)u]+\lambda^T[A(t)x+B(t)u]$$
+必要条件：$$\frac{\partial H}{\partial u}=B^T(t)\lambda(t)+R(t)u(t)=0$$
+$$u^*(t)=-R^{-1}(t)B^T(t)\lambda(t)$$
+正则方程组为
+\begin{align*}
+    \dot{x} &= A(t)x+B(t)u=A(t)x-B(t)R^{-1}(t)B^T(t)\lambda(t)\\
+    \dot{\lambda} &= -\frac{\partial H}{\partial x} = -Q(t)x-A^T(t)\lambda    
+\end{align*}
+写成矩阵形式为：
+\begin{align*}
+    \begin{bmatrix}
+        \dot{x}\\
+        \dot{\lambda}
+    \end{bmatrix}&=\begin{bmatrix}
+            A(t) & -S(t)\\ -Q(t) & -A^T(t)
+    \end{bmatrix}\begin{bmatrix}
+        x \\ \lambda
+    \end{bmatrix}\\
+    S(t)&=B(t)R^{-1}(t)B^T(t)
+\end{align*}
+边界条件为$x(t_0)=x_0\qquad \lambda(t_f)=Fx(t_f)$，设$\Phi(t,t_0)$是正则方程组的状态转移矩阵，并记为如下的分块
+形式$$\Phi(t,t_0)=\begin{bmatrix}
+    \phi_{11}(t,t_0) & \phi_{12}(t,t_0)\\
+    \phi_{21}(t,t_0) & \phi_{22}(t,t_0)
+\end{bmatrix}\qquad \phi_{ij}\in R^{n\times n},i,j=1,2$$
+由上式得
+\begin{align*}
+    \begin{bmatrix}
+        x(t)\\ \lambda(t)
+    \end{bmatrix}&=\begin{bmatrix}
+        \phi_{11}(t,t_0) & \phi_{12}(t,t_0)\\
+        \phi_{21}(t,t_0) & \phi_{22}(t,t_0)
+    \end{bmatrix}\begin{bmatrix}
+        x(t_0)\\ \lambda(t_0)
+    \end{bmatrix}\\
+    \begin{bmatrix}
+        x(t_f)\\ \lambda(t_f)
+    \end{bmatrix}&=\begin{bmatrix}
+        \phi_{11}(t_f,t) & \phi_{12}(t_f,t)\\
+        \phi_{21}(t_f,t) & \phi_{22}(t_f,t)
+    \end{bmatrix}\begin{bmatrix}
+        x(t)\\ \lambda(t)
+    \end{bmatrix}
+\end{align*}
+或者$$x(t_f)=\phi_{11}(t_f,t)x(t)+\phi_{12}(t_f,t)\lambda(t)$$
+\begin{align*}
+    \lambda(t_f)&=\phi_{21}(t_f,t)x(t)+\phi_{22}(t_f,t)\lambda(t)=Fx(t_f)\\
+    &=F\phi_{11}(t_f,t)x(t)+F\phi_{12}(t_f,t)\lambda(t)
+\end{align*}
+由此得到
+$$[\phi_{22}(t_f,t)-F\phi_{12}(t_f,t)]\lambda(t)=[F\phi_{11}(t_f,t)-\phi_{21}(t_f,t)]x(t)$$
+可以证明$[\phi_{22}(t_f,t)-F\phi_{12}(t_f,t)]$可逆，$$\lambda(t)=\underbrace{[\phi_{22}(t_f,t)-F\phi_{12}(t_f,t)]^{-1}[F\phi_{11}(t_f,t)-\phi_{21}(t_f,t)]}_{P(t)}x(t)$$
+$$u^*(t)=-\underbrace{R^{-1}(t)B^T(t)P(t)}_{K(t)\text{——反馈增益矩阵}}x(t)$$
+从状态转移矩阵计算$P(t)$的方式较为复杂，下给出其他方法：
+\subsubsection{计算$P(t)$的方法}
+由$\lambda(t)=P(t)x(t)$，两边对$t$微分得到\begin{align*}
+\frac{d\lambda}{dt}=\frac{dP}{dx}x+P(t)\frac{dx}{dt}&=\frac{dP}{dt}x+P(t)A(t)x-P(t)B(t)R^{-1}(t)B^T(t)P(t)x \\
+&=[-Q(t)-A^T(t)P(t)]x(t)
+\end{align*}
+得到$$[\frac{dP}{dt}+PA+A^TP-PBE^{-1}B^TP+Q]x(t)=0$$由于上式对任何解$x(t)$成立，
+$$\frac{dP}{dt}+PA+A^TP-PBR^{-1}B^TP+Q=0$$ $P(t)$满足微分方程
+$$\frac{dP}{dt}=-PA-A^TP+PBR^{-1}B^TP-Q \qquad \text{——矩阵里卡蒂(Riccati)微分方程}$$
+边界条件$\lambda(t_f)=P(t_f)x(t_f)=Fx(t_f)\longrightarrow P(t_f)=F$，$P(t)$依赖于$t_f$与$P(t_f)$，而与
+初始状态无关，因此常记为$P(t,t_f)$
+\paragraph{$P(t)$是对称矩阵的证明}对关于$P$的微分方程与终端条件两边转置得到
+$$\begin{cases}
+    \frac{dP^T}{dt}=-A^TP^T-P^TA+P^TBR^{-1}B^TP^T-Q\\
+    P^T(t_f)=F
+\end{cases}$$
+这表明$P^T$和$P$是同一个微分方程终值问题的解，根据解的唯一性可得$P^T=P$，即$P$是对称矩阵。\\
+另外，我们得到以下结论：
+\begin{enumerate}
+    \item 控制是状态的反馈$u(t)=-K(t)x(t)$
+    \item 求反馈增益矩阵的关键步骤是解矩阵里卡蒂微分方程，这可以离线进行
+    \item 在线控制的计算量很小，只需在线计算$-K(t)x(t)$
+\end{enumerate}
+\paragraph{相关原理}
+\begin{itemize}
+    \item $u(t)=-K(t)x(t)$必是线性二次型问题的最优解
+    \item $u(t)=-R^{-1}(t)B^T(t)P(t,t_f)x(t)$必使$J(u)$达极小值，且$\min J(u)=J^*(x(t_0),t_0)
+    =\frac{1}{2}x^T(t_0)P(t_0,t_f)x(t_0)$
+    \item 在$Q(t)$半正定、$R(t)$正定的假设下，里卡蒂方程的解$P(t,t_f)$是半正定的。如进一步假设$Q(t)$正定
+    ，则$P(t,t_f)$也是正定的。
+\end{itemize}
+综上，可得定理
+\begin{theorem}
+    在线性二次型问题中假设$A(t),B(t),Q(t),R(t)$连续可微分，$Q(t)$半正定，$R(t)$正定，那么$u^*(t)$
+    是最优控制的充分必要条件是$$u^*(t)=-R^{-1}(t)B^T(t)P(t,t_f)x(t)$$此时目标函数最小$$
+    J^*(x(t_0),t_0)=\frac{1}{2}x^T(t_0)P(t_0,t_f)x(t_0)$$
+    最优轨线是初值问题：
+    $$\begin{cases}
+        \frac{dx}{dt}=[A(t)-B(t)R^{-1}B^T(t)P(t,t_f)]x(t)\\
+        x(t_0)=x_0
+    \end{cases}
+    $$的解
+\end{theorem}
+\section{非时变状态调节器}
+有限时间状态调节器问题，只考虑系统由任意初态恢复到平衡状态的行为。最优设计可以保证在过程恢复快慢、末端脱靶量
+与控制约束间求一个合理的折衷。\\
+
+工程上更为关心的一类问题是：在有限时间内的最优性，以及此后控制系统保持平衡的能力（即控制系统的动态品质及稳定性问题），
+此问题无法使用有限时间调节器理论来解决。\\
+
+有限时间状态调节器问题的最优控制是状态变量的反馈$$u^*(t)=-R^{-1}(t)B^T(t)P(t,t_f)x(t)$$
+
+当$A,B,Q,R$都是常阵时，由于$P(t,t_f)$是里卡蒂微分方程终值问题的解，一般情况下$P(t,t_f)$仍是
+时间$t$的函数，反馈增益矩阵$K(t)=-R^{-1}(t)B^T(t)P(t,t_f)$仍依赖于时间$t$，应用时需要在控制器上
+存一个依赖于时间$t$的矩阵$K(t)$。\\
+
+当$A,B,Q,R$都是常阵时，并且$t_f=\infty$时，能够得到常增益反馈控制，这样在控制器上只需存一个常数矩阵
+$K$，在应用上将更为方便。这是得到的控制器称为非时变状态调节器。
+
+\subsection{非时变状态调节器的设计}
+\subsubsection{问题描述}
+考虑LTI
+$$\dot{x}=Ax+Bu\qquad x(t_0)=x_0$$
+目标函数为$$J(u)=\int_{t_0}^{\infty}[x^TQx+u^Ru]\,dt$$
+问题是求$u$使$J(u)$最小。这里假设$Q,R$为正定矩阵，$(A,B)$完全能控。
+\subsubsection{引理}
+设$(A,B)$能控，那么$$\lim_{t_f \to\infty}P(t,t_f)=\hat P\quad\text{常阵}$$
+对矩阵$\hat P$的解释：\\
+
+考虑Riccati矩阵微分方程，$$\dot{P}=-PA(t)-A^TP+PB(t)R^{-1}B^TP+Q(t)$$
+边界条件为终止时刻$P(t_f)=0$\\
+
+对以上微分方程需逆时间求解，即以$t_f$为“初始时刻”，以$P(t_f)=0$为“初始条件”对方程求解。\\
+当$t_f\to \infty$时，由$P(t_f)=0$的初始条件引起的“过度响应”消失后，在所有的有限时刻内，
+$P(t)$保持恒定的稳态值$\hat P$
+
+\subsubsection{引理}
+设$P(t_0,t_f)$是里卡蒂方程的终值问题的解，那么$$\hat P=\lim_{t_0\to-\infty}P(t_0,t_f)$$
+
+\subsubsection{定理}
+设$(A,B)$能控，$Q,R$为正定矩阵，那么最优调节器问题的解由$$u^*(t)=-R^{-1}(t)B^T(t)\hat Px(t)$$
+给出，式中$\hat P$是代数里卡蒂方程$$-\hat{P}A-A^TP+\hat{P}BR^{-1}B^T\hat{P}-Q(t)=0$$的对称正定解。
+最优轨线是微分方程的初始问题$$\begin{cases}
+    \dot{x}=(A-BR^{-1}B^T\hat{P})x\\
+    x(t_0)=x_0
+\end{cases}$$的解，目标函数的最小值为$$J^*(x(t_0),t_0)=\frac{1}{2}x^T(t_0)\hat{P}x(t_0)$$
+\subsection{闭环系统的稳定性}
+\subsubsection{定理}
+上面定理得到的闭环系统$$\dot{x}=(A-BR^{-1}B^T\hat{P})x$$是渐进稳定的。
+\subsubsection{定理}
+如果$Q$为半正定矩阵，并且$Q=C^TC$，$(C,A)$能观测，则闭环系统$$\dot{x}=(A-BR^{-1}B^T\hat{P})x$$是渐进稳定的。
+\subsection{代数里卡蒂方程的解法}
+\begin{enumerate}
+    \item 直接解非线性代数方程组
+    \paragraph{例} 已给系统的状态方程为：$$\begin{cases}
+        \dot{x_1}=x_2\\
+        \dot{x_2}=u
+    \end{cases}$$目标函数$$J(u)=\frac{1}{2}\int_{0}^{\infty}[x_1^2+2bx_1x_2+ax_2^2+u^2]\,dt$$
+    式中$a-b^2>0,b>0$，求$u$使$J(u)$最小。  
+    \paragraph{解}$$A=\begin{bmatrix}
+        0&1\\
+        0&0
+    \end{bmatrix},B=\begin{bmatrix}
+        0\\
+        1
+    \end{bmatrix},Q=\begin{bmatrix}
+        1&b\\
+        b&a
+    \end{bmatrix},R=\begin{bmatrix}
+        1
+    \end{bmatrix}$$显然$(A,B)$能控，$Q,R$正定。由解式$u^*(t)=-R^{-1}(t)B^T(t)\hat Px(t)$
+    $$u^*(t)=-\begin{bmatrix}
+        0 & 1
+    \end{bmatrix}\begin{bmatrix}
+        p_{11}&p_{12}\\
+        p_{21}&p_{22}
+    \end{bmatrix}\begin{bmatrix}
+        x_1\\
+        x_2
+    \end{bmatrix}=-(p_{21}x_1(t)+p_{22}x_2(t))$$
+    代数里卡蒂方程为$$\begin{bmatrix}
+        p_{11}&p_{12}\\
+        p_{21}&p_{22}
+    \end{bmatrix}\begin{bmatrix}
+        0 & 1\\
+        0 & 0
+    \end{bmatrix}+\begin{bmatrix}
+        0 & 0\\
+        1 & 0
+    \end{bmatrix}\begin{bmatrix}
+        p_{11}&p_{12}\\
+        p_{21}&p_{22}
+    \end{bmatrix}-\begin{bmatrix}
+        p_{11}&p_{12}\\
+        p_{21}&p_{22}
+    \end{bmatrix}\begin{bmatrix}
+        0\\
+        1
+    \end{bmatrix}\begin{bmatrix}
+        0 & 1
+    \end{bmatrix}\begin{bmatrix}
+        p_{11}&p_{12}\\
+        p_{21}&p_{22}
+    \end{bmatrix}+\begin{bmatrix}
+        1 & b\\
+        0 & a
+    \end{bmatrix}=\begin{bmatrix}
+        0 & 0\\
+        0 & 0
+    \end{bmatrix}$$由此得到$$\begin{cases}
+        p_{12}=p_{21}=\pm 1\\
+        p_{22}=\pm \sqrt{a+2P_{12}}\\
+        p_{11}=p_{12}p_{22}-b
+    \end{cases}$$由于要求代数里卡的方程的解为正定矩阵，所以选$p_{11}>0$，因此$p_{12}=1$。由此得到
+    $p_{22}=\sqrt{a+2}$。于是得到最优控制$$u^*(t)=-x_1(t)-\sqrt{a+2}x_2(t)$$
+    \item 求里卡蒂微分方程的稳态解\\
+    由引理$$\hat P=\lim_{t_f\to\infty}P(t,t_f)=\lim_{t\to-\infty}P(t,t_f)$$因此可以用
+    数值方法解微分方程的初问题：
+    $$\begin{cases}
+        \frac{dP}{dt}=-PA-A^T+PBR^{-1}B^TP-Q(t)\\
+        P(0)=0
+    \end{cases}$$由$t=0$向$t\to-\infty$求解，得到稳态解即$\hat{P}$
+    \item 哈密顿矩阵法\\
+    定常线性系统在最优控制$u^*(t)=-R^{-1}(t)B^T(t)\hat Px(t)$作用下得到闭环系统$$\begin{cases}
+        \dot{x}=[A-BR^{-1}B^T\hat{P}]x\\
+        x(t_0)=x_0
+    \end{cases}$$
+    设$\lambda$是闭环系统矩阵$A-BR^{-1}B^T\hat{P}$的特征值，$\eta$是相应的特征向量。因此成立关系式
+    $$\lambda\eta=(A-BR^{-1}B^T\hat{P})\eta$$
+    哈密顿矩阵法是构造一个哈密顿矩阵$H$，一个$2n$阶方阵，使它的$n$个特征值为$n$阶方阵$A-BR^{-1}B^T\hat{P}$的特征值，
+    另外$n$个特征值为$n$阶方阵$-(A-BR^{-1}B^T\hat{P})$的特征值。由此，$H$可由以下方法产生\\
+    令$\xi=\hat{P}\eta$，上式转化为\begin{align*}
+        \lambda\eta&=(A-BR^{-1}B^T\hat{P})\eta\\
+                   &=A\eta-BR^{-1}B^T\hat{P}\eta\\
+                   &=A\eta-BR^{-1}B^T\xi \qquad\text{(1)}\\
+        \lambda\hat{P}^{-1}\xi&=A\eta-BR^{-1}B^T\hat{P}\eta\\
+        \lambda\xi&=(\hat{P}A-\hat{P}BR^{-1}B^T\hat{P})\eta\\
+                  &=(-Q-A^T\hat P)\eta\\
+                  &=-Q\eta-A^T\hat P\eta\\
+                  &=-Q\eta-A^T\xi \qquad\text{(2)}\\
+    \end{align*}
+    由(1)式和(2)式，可得$$\lambda\begin{bmatrix}\eta\\\xi\end{bmatrix}=\begin{bmatrix}
+        A & -BR^{-1}B^T\\
+        -Q & -A^T
+    \end{bmatrix}\begin{bmatrix}\eta\\\xi\end{bmatrix}=H\begin{bmatrix}
+        \eta\\
+        \xi
+    \end{bmatrix}$$
+    $$H=\begin{bmatrix}
+        A & -BR^{-1}B^T\\
+        -Q & -A^T
+    \end{bmatrix}$$即为所求的哈密顿矩阵。
+    令$$V_1=\begin{bmatrix}
+        \eta_1  \eta_2 & \cdots & \eta_n
+    \end{bmatrix},V_2=\begin{bmatrix}
+        \xi_1 & \xi_2 & \cdots & \xi_n
+    \end{bmatrix}$$由于$\xi_i=\hat{P}\eta_i$于是有$$\hat{P}V_1=V_2$$
+    又由于$\lambda_1,\cdots,\lambda_n$是闭环系统的不同的特征值，$\begin{bmatrix}
+        \eta_1 \eta_2 & \cdots & \eta_n
+    \end{bmatrix}$是相应的特征向量，因此$V_1$可逆，于是由上式解的$$\hat{P}=V_2V_1^{-1}$$
+\end{enumerate}
+\subsection{设计非时变状态调节器MATLAB程序}
+\subsection{非时变状态调节器的频率特性}
+
+\section{跟踪问题——有限时间时变输出跟踪问题}
+\subsection{跟踪问题的描述}
+要求系统的输出尽量接近所希望的轨线（理想输出），并使某种性能指标最小，此问题也称为最优跟踪问题。其中
+\textbf{调节器问题}为零轨线的跟踪问题。
+\subsection{数学表述}
+已知线性受控系统及其状态方程与输出方程为\begin{align*}
+    \dot{x}&=A(t)x+B(t)u\qquad x(t_0)=x_0\\
+    y(t)&=C(t)x(t)
+\end{align*}
+假定$(C,A)$完全能观，求一最优控制$u^*(t)$使受控系统的输出$y(t)$跟踪预期的轨线$y^d(t)$且使
+如下的性能指标最小：
+$$J(u)=\frac{1}{2}[y(t_f)-y^d(t_f)]^TF[y(t_f)-y^d(t_f)]+\frac{1}{2}\int_{t_0}^{t_f}
+\{[y(t)-y^d(t)]Q(t)[y(t)-y^d(t)]^T+u^TRu^T\}\,dt$$
+构造最优跟踪问题的哈密顿函数：
+$$H=\frac{1}{2}[C(t)-y^d(t)]^TQ(t)[C(t)-y^d(t)]+\frac{1}{2}
+u^TRu+\lambda^T[A(t)x+B(t)u]$$
+由于$u$不受约束，则由极值条件$$\frac{\partial H}{\partial u}=
+R(t)u+B^T\lambda=0\longrightarrow u=-R^{-1}(t)B^T(t)\lambda(t)$$
+
+带入原始问题并结合协状态方程以及边界条件，得
+\begin{align*}
+    \dot{x}&=A(t)x-B(t)R^{-1}(t)B^T(t)\lambda\\
+    \dot{\lambda}&=-\frac{\partial H}{\partial x}=-C^T(t)Q(t)[C(t)-y^d(t)]-A^T(t)\lambda\\
+    x(t_0)&=x_0\\
+    \lambda(t_f)&=C^T(t_f)FC(t_f)x(t_f)-C^T(t_f)Fy^d(t_f)
+\end{align*}
+对$\lambda$的形式作出假设$\lambda = Px-\xi$，最终有
+$$
+u^*=R^{-1}(t)B^T(t)[P(t)x(t)-\xi(t)]
+$$
+其中$P(t),\xi(t)$由以下两个微分方程给出
+$$\dot{P}+P(t)A(t)+A^T(t)P(t)-P(t)B(t)R^{-1}(t)B^T(t)P(t)+C^T(t)Q(t)C(t)=0\qquad P(t_f)=C^T(t_f)FC(t_f)$$
+$$\dot{\xi}=-[A(t)\xi-B(t)R^{-1}(t)B^T(t)P(t)]^T\xi(t)-C^T(t)Q(t)y^d(t)=0\qquad \xi(t_f)=C^T(t_f)Fy^d(t_f)$$
+\subsection{说明}
+\begin{enumerate}
+    \item 控制率由两部分组成，状态的线性反馈：$R^{-1}B^TP(t)x(t)$与前馈控制项：
+    $R^{-1}B^T\xi(t)$，也可以看作系统的外部控制输入。里卡蒂方程的时变矩阵$P(t)$与预期输入$y^d(t)$无关，
+    受控系统、性能指标及末端时间一旦确定，时变矩阵$P(t)$便是已知的；
+    \item $\xi(t)$的微分方程表示的是闭环系统的伴随系统；
+    \item 实现最优控制仍要知道全部信息，包括$y^d(t)$。
+\end{enumerate}
+\section{带有观测器的最优调节器}
+
+
+\end{document}
